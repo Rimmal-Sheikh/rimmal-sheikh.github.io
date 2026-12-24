@@ -156,7 +156,7 @@ SB.CONTENT = {
       text: 'In an international team of three, I co-designed a prototype that detects floods and helps soften them, using Arduino, sensors and structural modeling.\n\nI also presented flood-engineering research for mountain villages on a NASA Goddard Women-in-STEM panel.' },
     { id: 'air', picture: 'air', title: 'Reading the air', alt: 'A sensor box on a rooftop, with domes and minarets in the haze.',
       place: 'Lahore, Pakistan', when: '', with: '',
-      text: 'I made a sensor box that measures the air in Lahore, to look for patterns in its quality. It tracks PM2.5 and other particulate matter, the fine dust and smoke that people breathe in.' },
+      text: 'As a personal project, I built a sensor box on my own to measure the air in Lahore and look for patterns in its quality. It tracks PM2.5 and other particulate matter, the fine dust and smoke that people breathe in.' },
     { id: 'trees', picture: 'trees', title: 'Mapping the trees', alt: 'Lone trees on a dry grassland, each one ringed as if on a map.',
       place: 'Durham, North Carolina', when: 'September 2026 to now', with: 'Duke University, as a research intern',
       text: 'I support a Duke research project that uses AI to map the trees growing outside forests, to help plan conservation across African drylands.' },
