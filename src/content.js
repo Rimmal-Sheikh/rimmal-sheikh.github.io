@@ -149,6 +149,21 @@ SB.CONTENT = {
       'Some of what I make lives on a screen, and some of it straps onto your foot. Either way, I want it to be clear, useful and a little bit lovely.'
     ]
   },
+  // The postcards, in order. place, when and with are left off a card while they are empty. picture: sensor, air, trees or medals.
+  postcards: [
+    { id: 'river', picture: 'sensor', title: 'Watching the river', alt: 'A water sensor on a post beside a rainy river, with two small houses.',
+      place: 'Blacksburg, Virginia', when: 'Summer 2024', with: 'TechGirls, U.S. Department of State',
+      text: 'In an international team of three, I co-designed a prototype that detects floods and helps soften them, using Arduino, sensors and structural modeling.\n\nI also presented flood-engineering research for mountain villages on a NASA Goddard Women-in-STEM panel.' },
+    { id: 'air', picture: 'air', title: 'Reading the air', alt: 'A sensor box on a rooftop, with domes and minarets in the haze.',
+      place: 'Lahore, Pakistan', when: '', with: '',
+      text: 'I made a sensor box that measures the air in Lahore, to look for patterns in its quality. It tracks PM2.5 and other particulate matter, the fine dust and smoke that people breathe in.' },
+    { id: 'trees', picture: 'trees', title: 'Mapping the trees', alt: 'Lone trees on a dry grassland, each one ringed as if on a map.',
+      place: 'Durham, North Carolina', when: 'September 2026 to now', with: 'Duke University, as a research intern',
+      text: 'I support a Duke research project that uses AI to map the trees growing outside forests, to help plan conservation across African drylands.' },
+    { id: 'medals', picture: 'medals', title: 'Gold and silver', alt: 'A gold medal and a silver medal hanging in front of green mountains.',
+      place: 'Ji\u2019ning, China', when: '2024 to 2025', with: 'International Earth Science Olympiad',
+      text: 'I was one of the four students on Team Pakistan, chosen from a national top 50.\n\nI came home with a gold for the Earth Systems Project and a silver for the Field Investigation.' }
+  ],
   // The résumé letter. While file is empty, nothing on the site mentions a résumé.
   resume: { file: '', note: 'The tidy version, folded up and ready to take with you.' },
   contact: { note: 'Say hi, or ask me about anything on the wall.', email: 'rimmal.sheikh@duke.edu', links: [{ label: 'GitHub', url: 'https://github.com/Rimmal-Sheikh' }, { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rimmal-sheikh-22610a266/' }] }

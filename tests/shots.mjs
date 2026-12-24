@@ -13,7 +13,7 @@ if (job === 'take') {
     await p.go(1.3); await wait(2500); await save('2-gallery');
     await p.run(() => document.querySelector('.picture').click()); await wait(1200); await save('3-project');
     await p.run(() => document.querySelector('#close').click()); await wait(200);
-    await p.go(3.4); await wait(400); await save('4-recipe'); await p.run(() => scrollTo({ top: document.querySelector('#contact').offsetTop, behavior: 'instant' })); await wait(400); await save('5-phone');
+    await p.go(3.4); await wait(400); await save('4-recipe'); await p.run(() => { const e = document.querySelector('#postcards'); if (e) scrollTo({ top: e.offsetTop, behavior: 'instant' }); }); await wait(600); await save('6-postcards'); await p.run(() => scrollTo({ top: document.querySelector('#contact').offsetTop, behavior: 'instant' })); await wait(400); await save('5-phone');
     if (p.errors.length) console.log(w, h, p.errors);
     await p.close();
   }

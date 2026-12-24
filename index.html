@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon.png" sizes="48x48" type="image/png">
 <link rel="icon" href="favicon-large.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=ba501c18">
+<link rel="stylesheet" href="styles.css?v=07b3a311">
 <noscript><style>#walk,.skip{display:none}</style></noscript>
 </head>
 <body>
@@ -48,6 +48,17 @@
     <li>Visual storytelling</li>
     <li>A generous helping of roses and bows</li>
   </ul>
+  <h2>Postcards</h2>
+  <p><strong>Watching the river</strong>, Blacksburg, Virginia, Summer 2024, TechGirls, U.S. Department of State.</p>
+  <p>In an international team of three, I co-designed a prototype that detects floods and helps soften them, using Arduino, sensors and structural modeling.</p>
+  <p>I also presented flood-engineering research for mountain villages on a NASA Goddard Women-in-STEM panel.</p>
+  <p><strong>Reading the air</strong>, Lahore, Pakistan.</p>
+  <p>I made a sensor box that measures the air in Lahore, to look for patterns in its quality. It tracks PM2.5 and other particulate matter, the fine dust and smoke that people breathe in.</p>
+  <p><strong>Mapping the trees</strong>, Durham, North Carolina, September 2026 to now, Duke University, as a research intern.</p>
+  <p>I support a Duke research project that uses AI to map the trees growing outside forests, to help plan conservation across African drylands.</p>
+  <p><strong>Gold and silver</strong>, Ji’ning, China, 2024 to 2025, International Earth Science Olympiad.</p>
+  <p>I was one of the four students on Team Pakistan, chosen from a national top 50.</p>
+  <p>I came home with a gold for the Earth Systems Project and a silver for the Field Investigation.</p>
   <h2>Contact</h2>
   <p>Say hi, or ask me about anything on the wall.</p>
   <p><a href="mailto:rimmal.sheikh@duke.edu">rimmal.sheikh@duke.edu</a></p>
@@ -56,7 +67,7 @@
 </noscript>
 <a class="skip" href="#work">Skip to the work</a>
 <main id="walk">
-  <span class="stop" id="top"></span><span class="stop" id="work"></span><span class="stop" id="about"></span><span class="stop" id="contents"></span><span class="stop" id="contact"></span>
+  <span class="stop" id="top"></span><span class="stop" id="work"></span><span class="stop" id="about"></span><span class="stop" id="contents"></span><span class="stop" id="postcards"></span><span class="stop" id="contact"></span>
   <div class="stage">
     <canvas id="scene" role="img" aria-label="A sunny vintage kitchen. Framed pictures and a wreath of roses hang on the wall, with the name Rimmal Sheikh inside the wreath and a recipe book on a shelf below. A smiling baker with short curly hair and a puffy cap holds out a heart-shaped cake while a gold phone rings."></canvas>
     <h1 id="name"></h1>
@@ -84,7 +95,7 @@
           </div>
           <div id="made" class="index">
             <h2 id="index-title" tabindex="-1"><canvas data-art="contentsTitle" aria-hidden="true"></canvas><span class="sr">Contents</span></h2>
-            <h3>Things I’ve made</h3><ul id="index-work"></ul>
+            <h3>Things I’ve made</h3><ul id="index-work"></ul><h3>Out in the world</h3><ul id="index-world"></ul>
           </div>
         </div>
       </div>
@@ -93,6 +104,11 @@
         <p class="foot"><a href="#contents">See the contents</a> <a id="envelope" data-resume hidden><span>My résumé</span><canvas data-art="envelope" aria-hidden="true"></canvas></a></p>
         <div id="rest" class="index"><h3>About the cook</h3><ul id="index-about"></ul><h3>Find me here</h3><ul id="index-contact"></ul></div>
       </div>
+    </section>
+
+    <section id="cards" aria-label="Postcards">
+      <h2 data-paper="label"><canvas data-art="postcardsTitle" aria-hidden="true"></canvas><span class="sr">Postcards</span></h2>
+      <ul></ul>
     </section>
 
     <section id="card" data-paper="card" aria-label="Contact">
@@ -129,6 +145,27 @@
   </div>
 </dialog>
 
+<dialog id="postcard" aria-labelledby="postcard-title">
+  <div class="postcard" data-paper="label">
+    <div class="message">
+      <div id="postcard-back">
+        <div class="written">
+          <p class="count" aria-live="polite"></p>
+          <h2 id="postcard-title" tabindex="-1" autofocus></h2>
+          <div class="words"></div>
+        </div>
+        <div class="posted"><canvas data-art="stamp" aria-hidden="true"></canvas><dl class="sent"></dl></div>
+      </div>
+      <canvas id="postcard-front" role="img" hidden></canvas>
+    </div>
+    <div class="turn">
+      <button id="postcard-flip" type="button">Turn over</button>
+      <button id="postcard-next" type="button">Next</button>
+      <button id="postcard-close" type="button">Close</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="letter" aria-labelledby="letter-title">
   <div class="sheet-of-paper" data-paper="book">
     <canvas data-art="envelope" aria-hidden="true"></canvas>
@@ -139,15 +176,16 @@
 </dialog>
 
 <script src="src/config.js?v=5f6a8467"></script>
-<script src="src/content.js?v=674a8890"></script>
+<script src="src/content.js?v=1097a3ec"></script>
 <script src="src/ink.js?v=7f3a572c"></script>
 <script src="src/paint.js?v=964c0a5a"></script>
 <script src="src/motifs.js?v=06960b78"></script>
 <script src="src/ornaments.js?v=daa1f6e5"></script>
 <script src="src/scene.js?v=c5d83cdc"></script>
+<script src="src/postcards.js?v=e13930ac"></script>
 <script src="src/character.js?v=cdf79923"></script>
 <script src="src/main.js?v=59fabb3c"></script>
-<script src="src/walk.js?v=4955045f"></script>
-<script src="src/page.js?v=23c5e0c8"></script>
+<script src="src/walk.js?v=a97fe0a3"></script>
+<script src="src/page.js?v=06cd93a0"></script>
 </body>
 </html>

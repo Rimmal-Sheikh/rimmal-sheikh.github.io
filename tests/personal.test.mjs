@@ -35,7 +35,7 @@ at('the landing page has a way straight to the contents', 1440, 800, { calm: tru
   assert.equal(await p.run(() => location.hash), '#contents'); assert.equal(await p.run(reachable, '#index-title'), true); assert.ok(await p.run(() => !document.querySelector('#ingredients').getClientRects().length), 'the recipe is put away');
 });
 at('the contents list every project, the recipe and every contact link', 1440, 800, { at: '#contents' }, async p => {
-  const r = await p.run(() => { const C = SB.CONTENT, a = [...document.querySelectorAll('.index a')].filter(x => x.getClientRects().length).map(x => x.getAttribute('href')); return [a, [...C.projects.map(q => '#project-' + q.id), '#about', ...(C.resume.file ? [C.resume.file] : []), 'mailto:' + C.contact.email, ...C.contact.links.map(l => l.url)]]; });
+  const r = await p.run(() => { const C = SB.CONTENT, a = [...document.querySelectorAll('.index a')].filter(x => x.getClientRects().length).map(x => x.getAttribute('href')); return [a, [...C.projects.map(q => '#project-' + q.id), '#postcards', '#about', ...(C.resume.file ? [C.resume.file] : []), 'mailto:' + C.contact.email, ...C.contact.links.map(l => l.url)]]; });
   assert.deepEqual(r[0], r[1]);
 });
 at('a project opened from the contents closes back to the contents', 1440, 800, { at: '#contents' }, async p => {
@@ -49,13 +49,13 @@ at('the recipe and the contents link to each other', 390, 844, { at: '#about', c
 });
 for (const [w, h] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1440, 800]]) for (const calm of [false, true]) at(`everything in the book can be scrolled to (${w}x${h}${calm ? ', reduced motion' : ''})`, w, h, { calm }, async p => {
   for (const hash of ['about', 'contents']) assert.deepEqual(await p.run(async hash => {
-    location.hash = hash; await new Promise(r => setTimeout(r, 400)); const from = document.querySelector('#about').offsetTop, to = document.querySelector('#contact').offsetTop, all = [...document.querySelectorAll('.page li, .page p, .page h3, .page a')].filter(e => e.getClientRects().length), seen = new Set();
+    location.hash = hash; await new Promise(r => setTimeout(r, 400)); const from = document.querySelector('#about').offsetTop, to = document.querySelector('#postcards').offsetTop, all = [...document.querySelectorAll('.page li, .page p, .page h3, .page a')].filter(e => e.getClientRects().length), seen = new Set();
     for (let y = from; y < to; y += 40) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); if (!document.querySelector('#recipe').classList.contains('open')) continue; const top = Math.max(...[...document.querySelectorAll('nav a')].map(e => e.getBoundingClientRect().bottom)); all.forEach(e => { const r = e.lastChild?.nodeType === 3 ? (() => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; })() : [e.getBoundingClientRect()]; r.forEach((q, i) => { if (q.top >= top && q.bottom <= innerHeight) seen.add(e.textContent + i); }); e.lines = r.length; }); }
     return all.flatMap(e => Array.from({ length: e.lines }, (_, i) => e.textContent + i)).filter(t => !seen.has(t));
   }, hash), [], hash);
 });
 at('Tab never lands inside the closed book', 1440, 800, {}, async p => {
-  await p.run(() => document.querySelector('.cover').focus({ preventScroll: true })); await p.go(1.3); await p.key('Tab'); assert.equal(await p.run(() => document.activeElement.id), 'email');
+  await p.run(() => document.querySelector('.cover').focus({ preventScroll: true })); await p.go(1.3); await p.key('Tab'); assert.ok(await p.run(() => document.activeElement.matches('#cards li:first-child button')));
 });
 
 // Résumé. The poster stands in for it, so these run whether or not there is one yet.

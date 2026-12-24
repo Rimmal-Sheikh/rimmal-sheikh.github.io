@@ -36,8 +36,9 @@
 
   // The contents page, numbered like a book
   const row = (list, name, note, page, url) => { const li = el('li'), a = el('a', '', name); if (url) a.href = url; else a.dataset.resume = ''; li.append(a); if (note) li.append(el('small', '', note)); li.append(el('i'), el('span', '', page)); $(list).append(li); return a; };
-  let leafs = 0, back = null; // back: the contents line a project was opened from, and how far down the page that was
+  let leafs = 0, back = null; // back: the contents line or postcard something was opened from, and how far down the page that was
   C.projects.forEach((p, i) => row('#index-work', p.title, p.subtitle, ++leafs, '#project-' + p.id).addEventListener('click', e => { e.preventDefault(); back = { link: e.currentTarget, y: scrollY }; history.pushState({ fromWall: true }, '', address(i)); open(i); }));
+  row('#index-world', 'Postcards', 'rivers, air, trees and medals', ++leafs, '#postcards');
   row('#index-about', 'A small recipe', 'who I am', ++leafs, '#about'); if (file) row('#index-about', 'Résumé', 'one letter, folded', ++leafs);
   leafs++; row('#index-contact', 'Email', '', leafs, mail.href); C.contact.links.forEach(l => row('#index-contact', l.label, '', leafs, l.url));
   document.querySelectorAll('[data-resume]').forEach(a => { a.href = file; a.addEventListener('click', e => { e.preventDefault(); letter.showModal(); document.body.classList.add('reading'); }); });
@@ -98,7 +99,7 @@
   const asked = () => { const m = location.hash.match(/^#project-(.*)$/); return m ? C.projects.findIndex(p => p.id === m[1]) : null; }; // null: not a project address. -1: no such project
   const open = i => { show(i); look(false); if (!dlg.open) dlg.showModal(); inside.scrollTop = dlg.scrollTop = 0; document.body.classList.add('reading'); document.title = C.projects[at].title + ' | ' + C.name; };
   const turnTo = i => { open((i + C.projects.length) % C.projects.length); history.replaceState(history.state, '', address(at)); };
-  const follow = () => { const i = asked(); if (i === null) { turnBook(); if (dlg.open) dlg.close(); if (back) { const { link, y } = back; back = null; requestAnimationFrame(() => requestAnimationFrame(() => { scrollTo({ top: y, behavior: 'instant' }); link.focus({ preventScroll: true }); })); } } else if (i < 0) history.replaceState(null, '', '#work'); else open(i); };
+  const follow = () => { const i = asked(); followCard(); if (i === null) { turnBook(); if (dlg.open) dlg.close(); if (back) { const { link, y } = back; back = null; requestAnimationFrame(() => requestAnimationFrame(() => { scrollTo({ top: y, behavior: 'instant' }); link.focus({ preventScroll: true }); })); } } else if (i < 0) history.replaceState(null, '', '#work'); else open(i); };
   $('#prev').addEventListener('click', () => turnTo(at - 1)); $('#next').addEventListener('click', () => turnTo(at + 1));
   $('#close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
@@ -111,6 +112,33 @@
   let kitchen; const turnBook = () => { if (kitchen) kitchen.turn(location.hash === '#contents'); };
   addEventListener('popstate', follow);
   document.querySelectorAll('a[href="#contents"], .index a[href="#about"]').forEach(a => a.addEventListener('click', () => setTimeout(() => { turnBook(); $(a.hash === '#contents' ? '#index-title' : '#first h2').focus({ preventScroll: true }); })));
+
+  // Postcards. Each has its own address, #postcard-<id>, and works like a project: Back closes it.
+  const post = $('#postcard'), posts = C.postcards; let up = 0;
+  posts.forEach((c, i) => {
+    const li = el('li'), b = el('button'), cv = el('canvas'), t = el('span', 'label', c.title); b.type = 'button'; [cv.width, cv.height] = SB.ART['card-' + c.picture]; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label'; b.append(cv, t); li.append(b); $('#cards ul').append(li);
+    b.addEventListener('click', () => { back = { link: b, y: scrollY }; history.pushState({ fromWall: true }, '', cardAddress(i)); openCard(i); });
+  });
+  const cardAddress = i => '#postcard-' + posts[i].id, askedCard = () => { const m = location.hash.match(/^#postcard-(.*)$/); return m ? posts.findIndex(c => c.id === m[1]) : null; };
+  const flip = toBack => { $('#postcard-back').hidden = !toBack; $('#postcard-front').hidden = toBack; $('.message').scrollTop = 0; if ($('.message').scrollHeight > $('.message').clientHeight) $('.message').tabIndex = 0; else $('.message').removeAttribute('tabindex'); };
+  const openCard = i => {
+    up = i; const c = posts[i], front = $('#postcard-front'), sent = $('.sent'), words = $('.words'); post.querySelector('.count').textContent = 'Postcard ' + (i + 1) + ' of ' + posts.length;
+    $('#postcard-title').textContent = c.title; words.textContent = sent.textContent = ''; c.text.split('\n\n').forEach(t => words.append(el('p', '', t)));
+    [['Sent from', c.place], ['When', c.when], ['With', c.with]].forEach(([k, v]) => { if (v) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); sent.append(d); } });
+    paint(front, 'card-' + c.picture); front.setAttribute('aria-label', c.alt);
+    if (!post.open) post.showModal(); flip(true); document.body.classList.add('reading'); document.title = c.title + ' | ' + C.name;
+  };
+  const followCard = () => { const i = askedCard(); if (i === null) { if (post.open) post.close(); } else if (i < 0) history.replaceState(null, '', '#postcards'); else openCard(i); };
+  $('#postcard-flip').addEventListener('click', () => flip($('#postcard-back').hidden));
+  $('#postcard-next').addEventListener('click', () => { openCard((up + 1) % posts.length); history.replaceState(history.state, '', cardAddress(up)); });
+  $('#postcard-close').addEventListener('click', () => post.close()); post.addEventListener('click', e => { if (e.target === post) post.close(); });
+  post.addEventListener('close', () => {
+    document.body.classList.remove('reading'); document.title = siteTitle; if (askedCard() === null) return;
+    if (history.state && history.state.fromWall) history.back(); else { history.replaceState(null, '', '#postcards'); $('#cards li:nth-child(' + (up + 1) + ') button').focus({ preventScroll: true }); }
+  });
+  // Their pictures are painted one at a time once the kitchen is up, so they never hold it back.
+  const pictures = [...document.querySelectorAll('#cards li canvas')].map((cv, i) => () => paint(cv, 'card-' + posts[i].picture)), brush = () => { const f = pictures.shift(); if (f) { f(); setTimeout(brush, 80); } };
+  setTimeout(brush, /^#postcard/.test(location.hash) ? 0 : 1500);
 
   // Art
   document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art, cv.dataset.stands));
@@ -131,5 +159,6 @@
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
   document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
   kitchen = SB.walk($); turnBook();
+  if (askedCard() !== null) { if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') $('#postcards').scrollIntoView({ behavior: 'instant' }); follow(); }
   if (asked() !== null) { if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') $('#work').scrollIntoView({ behavior: 'instant' }); follow(); }
 })(window.SB);

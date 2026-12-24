@@ -32,6 +32,10 @@ To add a résumé, put the PDF in `work/` and write its path in `resume.file`, s
 
 The recipe book also has a contents page, at `https://rimmal-sheikh.github.io/#contents`. It lists every project automatically.
 
+### Postcards
+
+The postcards after the recipe come from `postcards` in `src/content.js`. Leave `place`, `when` or `with` empty and that line isn't shown. `picture` is `sensor`, `air`, `trees` or `medals`; the paintings are in `src/postcards.js`. The same words are repeated near the top of `index.html` for visitors without JavaScript, so change both (the checks tell you if they differ). Each card has its own link, such as `https://rimmal-sheikh.github.io/#postcard-river`.
+
 ### Share a project
 
 Each project has its own address: `https://rimmal-sheikh.github.io/#project-` followed by its `id`, such as `#project-balancing-on-rebar`.
@@ -62,7 +66,7 @@ Contact links are at the bottom of `src/content.js`. There is no résumé on the
 Needs Node 22 or newer and Google Chrome.
 
 ```bash
-node --test tests/site.test.mjs tests/projects.test.mjs tests/personal.test.mjs
+node --test tests/site.test.mjs tests/projects.test.mjs tests/personal.test.mjs tests/postcards.test.mjs
 ```
 
 This covers content, project pages, keyboard use, small screens, sharing tags and the no-JavaScript version. It doesn't cover Safari, Firefox, real phones or screen readers.
@@ -101,7 +105,8 @@ If the kitchen's look changes, replace `share-preview.jpg` (1200 x 630), the pic
 |---|---|
 | `src/content.js` | All the words and projects |
 | `src/page.js` | Fills the page, project pages, paper panels |
-| `src/walk.js` | Scroll stops, camera, recipe book, contact card |
+| `src/walk.js` | Scroll stops, camera, recipe book, postcards, contact card |
+| `src/postcards.js` | The pictures on the postcards |
 | `src/main.js` | Animation and the Pause button |
 | `src/scene.js`, `character.js`, `ornaments.js` | The kitchen, the baker, the frames and flowers |
 | `src/ink.js`, `paint.js`, `motifs.js` | Pen, watercolor and shared shapes. A small change here alters every drawing |

@@ -67,14 +67,14 @@ at('opening the recipe book by keyboard keeps your place', 1440, 800, {}, async 
   await p.key('Tab'); assert.equal(await p.run(() => document.activeElement.hash), '#contents');
 });
 at('tabbing back to the closed recipe book brings it into view', 1440, 800, {}, async p => {
-  await p.go(5.1); await p.run(() => document.querySelector('#email').focus()); await p.key('Tab', true); await wait(300);
+  await p.go(6.6); await p.run(() => document.querySelector('#cards li:first-child button').focus({ preventScroll: true })); await p.key('Tab', true); await wait(300);
   assert.ok(await p.run(() => document.activeElement.matches('.cover'))); assert.ok(await p.run(reachable, '.cover'));
 });
 for (const [w, h] of [[1440, 800], [390, 844]]) at(`Ingredients are read before Method (${w}x${h})`, w, h, {}, async p => assert.ok(await p.run(() => !!(document.querySelector('#ingredients').compareDocumentPosition(document.querySelector('#method')) & 4))));
 for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024]]) at(`every line of the recipe can be read clear of the menu and Pause (${w}x${h})`, w, h, {}, async p => {
   const hidden = await p.run(async () => {
     const lines = []; document.querySelectorAll('#ingredients li, #method p, #recipe h3').forEach(e => { const r = document.createRange(); r.selectNodeContents(e); [...r.getClientRects()].forEach((_, i) => lines.push([e, i])); });
-    const clear = new Set(); for (let y = document.querySelector('#about').offsetTop - innerHeight * .1; y <= document.querySelector('#contact').offsetTop - innerHeight * 1.14; y += innerHeight * .05) {
+    const clear = new Set(); for (let y = document.querySelector('#about').offsetTop - innerHeight * .1; y <= document.querySelector('#postcards').offsetTop - innerHeight * .94; y += innerHeight * .05) {
       scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const walls = [...document.querySelectorAll('nav a, #motion')].map(e => e.getBoundingClientRect());
       lines.forEach(([e, i], n) => { const g = document.createRange(); g.selectNodeContents(e); const r = [...g.getClientRects()][i]; if (r && r.top >= 0 && r.bottom <= innerHeight && !walls.some(q => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) clear.add(n); });
@@ -84,7 +84,7 @@ for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024
 
 for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [768, 1024], [1440, 800]]) at(`Pause never sits on top of the recipe (${w}x${h})`, w, h, {}, async p => {
   assert.deepEqual(await p.run(async () => {
-    const hit = new Set(); for (let y = document.querySelector('#about').offsetTop - innerHeight * .1; y <= document.querySelector('#contact').offsetTop - innerHeight * 1.14; y += innerHeight * .05) {
+    const hit = new Set(); for (let y = document.querySelector('#about').offsetTop - innerHeight * .1; y <= document.querySelector('#postcards').offsetTop - innerHeight * .94; y += innerHeight * .05) {
       scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const q = document.querySelector('#motion').getBoundingClientRect(); if (q.width < 44 || q.height < 44 || q.right > innerWidth || q.bottom > innerHeight) hit.add('button too small or off screen');
       document.querySelectorAll('#ingredients li, #method p, #recipe h3').forEach(e => { const g = document.createRange(); g.selectNodeContents(e); [...g.getClientRects()].forEach(r => { if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top) hit.add(e.textContent.slice(0, 24)); }); });
     } return [...hit];

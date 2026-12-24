@@ -34,7 +34,7 @@ at('refreshing keeps the same project open', 390, 844, {}, async p => { await p.
 at('an unknown project address shows the gallery', 1440, 800, { at: '#project-nothing-here' }, async p => { assert.deepEqual([(await state(p)).open, (await state(p)).hash, await screens(p)], [false, '#work', 1.3]); });
 at('the tab is named after the open project', 1440, 800, { at: '#project-spin' }, async p => { assert.equal(await p.run(() => document.title), 'SPIN | Rimmal Sheikh'); await press(p, '#close'); assert.equal(await p.run(() => document.title), 'Rimmal Sheikh | Engineering & Design Portfolio'); });
 at('section links and Back still work', 1440, 800, { calm: true }, async p => {
-  await p.run(() => document.querySelector('nav a[href="#about"]').click()); await wait(400); assert.equal(await screens(p), 3.4); await p.run(() => document.querySelector('nav a[href="#contact"]').click()); await wait(400); assert.equal(await screens(p), 5.1); await back(p); assert.equal(await screens(p), 3.4);
+  await p.run(() => document.querySelector('nav a[href="#about"]').click()); await wait(400); assert.equal(await screens(p), 3.4); await p.run(() => document.querySelector('nav a[href="#contact"]').click()); await wait(400); assert.equal(await screens(p), 6.6); await back(p); assert.equal(await screens(p), 3.4);
 });
 
 // The closer look
