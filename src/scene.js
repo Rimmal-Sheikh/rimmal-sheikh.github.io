@@ -6,37 +6,42 @@
   const line = (c, p, w, seed, o) => SB.ink(c, SB.curve(p), Object.assign({ w, seed }, o));
   const rail = x => 652 - x * .018, skirt = x => 872 - x * .012; // the room tilts a little
 
-  function room(c) {
-    SB.paper(c, SB.W, SB.H);
+  // W wide, with extra wall (dy) above when the screen is tall. Drawn with y = 0 at the usual ceiling.
+  function room(c, W, dy) {
+    const E = W + 20, top = -dy - 20;
     const r = SB.rng(2001);
-    SB.wash(c, quad([-20, -20], [1460, -20], [1460, rail(1460)], [-20, rail(-20)]), { color: P.gold, seed: 2002, strength: .05, blooms: 7, shift: [0, 0] });
-    for (let i = 0; i < 20; i++) { // boards, unevenly spaced
+    SB.wash(c, quad([-20, top], [E, top], [E, rail(E)], [-20, rail(-20)]), { color: P.gold, seed: 2002, strength: .05, blooms: 7, shift: [0, 0] });
+    for (let i = 0; i < W / 76 + 1; i++) { // boards, unevenly spaced
       const x = i * 76 + r() * 14 - 10, lean = (x - 720) * .02;
-      SB.wash(c, quad([x + 4, -10], [x + 15 + r() * 6, -10], [x + 15 + lean, rail(x)], [x + 4 + lean, rail(x)]), { color: P.gold, seed: 2010 + i, strength: .12, blooms: 0, layers: 3, shift: [0, 0] });
-      line(c, [[x, -10], [x + lean * .5 + 2, 300], [x + lean, rail(x)]], 2, 2040 + i, { alpha: .42, gap: .5 });
+      SB.wash(c, quad([x + 4, top], [x + 15 + r() * 6, top], [x + 15 + lean, rail(x)], [x + 4 + lean, rail(x)]), { color: P.gold, seed: 2010 + i, strength: .12, blooms: 0, layers: 3, shift: [0, 0] });
+      line(c, [[x, top], [x + lean * .5 + 2, 300 - dy / 2], [x + lean, rail(x)]], 2, 2040 + i, { alpha: .42, gap: .5 });
     }
     // sage paper below the rail
-    SB.wash(c, quad([-20, rail(-20)], [1460, rail(1460)], [1460, skirt(1460)], [-20, skirt(-20)]), { color: P.sage, seed: 2070, blooms: 9, shift: [0, 0], cover: true });
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 17; i++) {
+    SB.wash(c, quad([-20, rail(-20)], [E, rail(E)], [E, skirt(E)], [-20, skirt(-20)]), { color: P.sage, seed: 2070, blooms: 9, shift: [0, 0], cover: true });
+    for (let j = 0; j < 3; j++) for (let i = 0; i < W / 90 + 1; i++) {
       const X = i * 90 + (j % 2) * 45 + r() * 14, Y = 706 + j * 60 - X * .015 + r() * 8, a0 = r() * 6, half = d => { const p = []; let x = X, y = Y; for (let k = 0; k < 50; k++) { const a = a0 + (k / 50) * (k / 50) * 8.6; p.push([x, y]); x += d * Math.cos(a) * 1.1; y += d * Math.sin(a) * 1.1; } return p; };
-      SB.ink(c, SB.resample(half(-1).reverse().concat(half(1).slice(1)), 2), { w: 3.6, seed: 2100 + j * 20 + i, color: P.paper, alpha: .62 });
+      SB.ink(c, SB.resample(half(-1).reverse().concat(half(1).slice(1)), 2), { w: 3.6, seed: 2100 + j * 40 + i, color: P.paper, alpha: .62 });
     }
-    SB.wash(c, quad([-20, rail(-20) - 13], [1460, rail(1460) - 13], [1460, rail(1460) + 13], [-20, rail(-20) + 13]), { color: P.gold, seed: 2180, cover: true, blooms: 5, strength: .9, shift: [0, 2] });
-    [[-13, 3.4], [-6, 1.2], [13, 3.4]].forEach((q, i) => line(c, [[-20, rail(-20) + q[0]], [700, rail(700) + q[0] + 1], [1460, rail(1460) + q[0]]], q[1], 2182 + i));
-    for (let i = 0; i < 16; i++) { const x = r() * 1400; line(c, [[x, rail(x) + 3], [x + 30, rail(x) + 1 + r() * 4], [x + 60 + r() * 40, rail(x) + 3]], 1.1, 2190 + i, { alpha: .6 }); }
+    SB.wash(c, quad([-20, rail(-20) - 13], [E, rail(E) - 13], [E, rail(E) + 13], [-20, rail(-20) + 13]), { color: P.gold, seed: 2180, cover: true, blooms: 5, strength: .9, shift: [0, 2] });
+    [[-13, 3.4], [-6, 1.2], [13, 3.4]].forEach((q, i) => line(c, [[-20, rail(-20) + q[0]], [W / 2, rail(W / 2) + q[0] + 1], [E, rail(E) + q[0]]], q[1], 2182 + i));
+    for (let i = 0; i < W / 90; i++) { const x = r() * W; line(c, [[x, rail(x) + 3], [x + 30, rail(x) + 1 + r() * 4], [x + 60 + r() * 40, rail(x) + 3]], 1.1, 2190 + i, { alpha: .6 }); }
     // floor: pink and cream tiles running to a slightly wrong vanishing point
     const vy = 430, vx = 640, rows = [0, 27, 63, 112, 178, 262], at = (i, k) => { const y = skirt(0) + 12 + rows[k], s = (y - vy) / (skirt(0) + 12 - vy); return [vx + (i * 74 - 760) * s + (k % 2 ? 3 : -2), y - (vx + (i * 74 - 760) * s) * .012 + ((i * 7 + k * 3) % 5) - 2]; };
-    for (let k = 0; k < 5; k++) for (let i = 0; i < 22; i++) {
-      const q = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]; if (q[1][0] < -10 && q[2][0] < -10 || q[0][0] > 1450 && q[3][0] > 1450) continue;
-      SB.wash(c, quad(...q), { color: (i + k) % 2 ? P.pink : P.paper, seed: 2220 + k * 30 + i, blooms: 0, layers: 3, strength: (i + k) % 2 ? .95 : .35, cover: true, shift: [1, 1] });
+    const n = Math.ceil((W + 120) / 74) + 2; // tiles across
+    for (let k = 0; k < 5; k++) for (let i = 0; i < n; i++) {
+      const q = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]; if (q[1][0] < -10 && q[2][0] < -10 || q[0][0] > W + 10 && q[3][0] > W + 10) continue;
+      SB.wash(c, quad(...q), { color: (i + k) % 2 ? P.pink : P.paper, seed: 2220 + k * 50 + i, blooms: 0, layers: 3, strength: (i + k) % 2 ? .95 : .35, cover: true, shift: [1, 1] });
     }
-    for (let k = 1; k < 5; k++) line(c, [at(0, k), at(11, k), at(22, k)], 1.6, 2400 + k, { alpha: .7 });
-    for (let i = 0; i < 23; i++) line(c, [at(i, 0), at(i, 2), at(i, 5)], 1.6, 2410 + i, { alpha: .7 });
-    SB.wash(c, quad([-20, skirt(-20) - 12], [1460, skirt(1460) - 12], [1460, skirt(1460) + 13], [-20, skirt(-20) + 13]), { color: P.gold, seed: 2440, cover: true, blooms: 4, strength: .8 });
-    [-12, 13].forEach((d, i) => line(c, [[-20, skirt(-20) + d], [720, skirt(720) + d + 1], [1460, skirt(1460) + d]], 3.2, 2442 + i));
+    for (let k = 1; k < 5; k++) line(c, [at(0, k), at(n >> 1, k), at(n, k)], 1.6, 2400 + k, { alpha: .7 });
+    for (let i = 0; i <= n; i++) line(c, [at(i, 0), at(i, 2), at(i, 5)], 1.6, 2410 + i, { alpha: .7 });
+    SB.wash(c, quad([-20, skirt(-20) - 12], [E, skirt(E) - 12], [E, skirt(E) + 13], [-20, skirt(-20) + 13]), { color: P.gold, seed: 2440, cover: true, blooms: 4, strength: .8 });
+    [-12, 13].forEach((d, i) => line(c, [[-20, skirt(-20) + d], [W / 2, skirt(W / 2) + d + 1], [E, skirt(E) + d]], 3.2, 2442 + i));
     // rose border along the top
-    SB.vine(c, [[-20, 44], [150, 62], [330, 36], [520, 60], [700, 40], [900, 58], [1110, 34], [1290, 58], [1460, 42]], 2460, { gap: 42, leaf: 32 });
-    [[60, 52, 25], [236, 47, 32], [282, 60, 20], [462, 53, 25], [622, 47, 30], [664, 58, 19], [1062, 40, 26], [1206, 47, 32], [1252, 58, 20], [1392, 48, 26]].forEach((q, i) => SB.rose(c, q[0], q[1], q[2], 2500 + i));
+    c.save(); c.translate(0, -dy);
+    const vine = []; for (let x = -20, i = 0; x < W + 200; x += 190, i++) vine.push([x, 49 + (i % 2 ? 12 : -12) + (i * 5 % 7) - 3]);
+    SB.vine(c, vine, 2460, { gap: 42, leaf: 32 });
+    for (let k = 0; k * 1390 < W; k++) [[60, 52, 25], [236, 47, 32], [282, 60, 20], [462, 53, 25], [622, 47, 30], [664, 58, 19], [842, 50, 25], [1062, 40, 26], [1206, 47, 32], [1252, 58, 20]].forEach((q, i) => SB.rose(c, q[0] + k * 1390, q[1], q[2], 2500 + i + k * 20));
+    c.restore();
   }
 
   function win(c) {
@@ -120,8 +125,39 @@
   }
   function steam(c) { const e = easel(c, 0, 0, 1, 351); e.line([[0, 16], [9, 6], [-3, -5], [7, -20]], 3, { alpha: .75, taper: 18 }); }
 
+  // Your name, hung on the wall by a ribbon. x, y is the nail and s the size.
+  const wreath = v => ({ name: 'wreath', box: [v.x - 400 * v.s, v.y - 14, 800 * v.s, 54 + 600 * v.s], pivot: [v.x, v.y], draw: c => {
+    [-1, 1].forEach((d, i) => { const p = [[v.x, v.y], [v.x + d * 40 * v.s, v.y + 22], [v.x + d * 104 * v.s, v.y + 40 + 46 * v.s]]; line(c, p, 8, 3500 + i, { taper: 2 }); line(c, p, 4.4, 3502 + i, { color: P.rose, taper: 2 }); });
+    c.save(); c.translate(v.x - 400 * v.s, v.y + 40 - 66 * v.s); c.scale(v.s, v.s); SB.ART.wreath[2](c); c.restore();
+    easel(c, v.x, v.y, 1, 352).shape(ell(0, 0, 8, 8, 9), P.gold, 3, { blooms: 0 });
+  } });
+
+  // Where everything goes for a screen of this shape. Two groups keep their own drawing positions:
+  // the window and stove move by [0, dy]; the baker, table and shelf move by [dx, dy].
+  SB.layout = function (cw, ch) {
+    const a = Math.min(2.3, Math.max(.42, cw / ch)), v = { nail: {} };
+    if (a >= .9) { // wide: wreath beside the baker
+      const low = 1012 / (1 - Math.min(.2, 56 / ch)); // tall enough that the menu clears the baker's cap
+      v.W = Math.round(Math.max(1200, Math.max(1080, low) * a)); v.H = Math.round(v.W / a);
+      v.shelf = v.W >= 1300; v.window = v.W >= 1590; v.dx = v.W - (v.shelf ? 1440 : 1240); v.dy = v.H - 1080;
+      const left = v.window ? 440 : 30, right = 668 + v.dx;
+      v.nail = { x: (left + right) / 2, y: 112, s: Math.min(.75, (right - left) / 800) };
+    } else { // tall: wreath above the baker, below the menu
+      v.H = Math.round(Math.max(1560, 900 / a)); v.W = Math.round(v.H * a); v.dx = Math.round(v.W / 2 - 690); v.dy = v.H - 1080;
+      const y = 104 + 62 * v.W / cw, room = v.dy + 150 - y - 40, s = Math.min(1.08, (v.W - 30) / 800, room / 594);
+      v.nail = { x: v.W / 2, y: y + (room - 594 * s) * .4, s };
+    }
+    return v;
+  };
+
+  const vase = c => T.vase(c, 350, 480, .82, 42);
   SB.scene = {
-    back: [room, win, c => T.vase(c, 350, 480, .82, 42), stove, shelf],
+    back(c, v) {
+      SB.paper(c, v.W, v.H); c.save(); c.translate(0, v.dy); room(c, v.W, v.dy);
+      if (v.window) { win(c); vase(c); } stove(c);
+      if (v.shelf) { c.translate(v.dx, 0); shelf(c); } c.restore();
+    },
+    wreath,
     front: [table, c => T.bowl(c, 572, 862, 1.02, 121), c => T.pin(c, 500, 893, .95, 131)],
     curtain: { name: 'curtain', box: [40, 80, 420, 180], pivot: [254, 105], draw: curtain },
     phone: { name: 'phone', box: [215, 655, 310, 205], pivot: [376, 840], draw: c => T.phone(c, 376, 838, .96, 48) },

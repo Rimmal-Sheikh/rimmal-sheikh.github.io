@@ -49,19 +49,13 @@
     cv.width = (w + m * 2) * SB.RES; cv.height = (h + m * 2) * SB.RES; cv.style.width = w + m * 2 + 'px'; cv.style.height = h + m * 2 + 'px';
     const g = cv.getContext('2d'), sd = 60 + (w * 7 + h * 3) % 500; g.scale(SB.RES, SB.RES); g.translate(m, m);
     const k = (x, y) => [[x, y], [x, y], [x, y]], rect = i => SB.curve([...k(i, i + 1), ...k(w - i + 1, i), ...k(w - i, h - i), ...k(i - 1, h - i - 1)], true);
-    if (kind === 'frame') { // gilt picture frame with roses at the corners
-      SB.wash(g, rect(0), { color: P.gold, to: SB.darker(P.gold), dir: [.6, .8], seed: sd, cover: true, blooms: 7, shift: [0, 0] });
-      SB.ink(g, rect(0), { w: 4.4, seed: sd + 1, closed: true }); SB.ink(g, rect(8), { w: 1.5, seed: sd + 2, closed: true }); SB.ink(g, rect(20), { w: 3.6, seed: sd + 3, closed: true });
-      [[11, 11, .78], [w - 11, 11, 2.36], [w - 11, h - 11, 3.93], [11, h - 11, 5.5]].forEach((q, i) => { SB.leaf(g, q[0], q[1], q[2] - .6, 36, sd + 10 + i); SB.leaf(g, q[0], q[1], q[2] + .6, 36, sd + 20 + i); SB.rose(g, q[0], q[1], 21, sd + 30 + i); });
-      return;
-    }
     const big = kind === 'card' || kind === 'book';
     SB.wash(g, rect(0), { color: kind === 'tag' ? P.pink : P.paper, seed: sd, cover: SB.shade(P.paper, .5), strength: kind === 'tag' ? .6 : .45, blooms: big ? 6 : 1, shift: [0, 0] });
     SB.ink(g, rect(0), { w: big ? 4 : 2.8, seed: sd + 1, closed: true, amp: 1.4 });
     if (big) { SB.ink(g, rect(13), { w: 1.6, seed: sd + 2, closed: true, amp: 1.2 }); [[13, 13, .78], [w - 13, 13, 2.36], [w - 13, h - 13, 3.93], [13, h - 13, 5.5]].forEach((q, i) => { SB.leaf(g, q[0], q[1], q[2] - .55, 30, sd + 10 + i); SB.leaf(g, q[0], q[1], q[2] + .55, 30, sd + 20 + i); SB.rose(g, q[0], q[1], 16, sd + 30 + i); }); }
   };
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
-  document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b));
+  document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
   SB.live = SB.play($('#scene'), $('#motion'));
 
   // Pictures swing on their nails, and the phone rings, as each comes into view.

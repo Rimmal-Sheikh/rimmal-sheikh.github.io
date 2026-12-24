@@ -9,24 +9,14 @@
 <body>
 <a class="skip" href="#work">Skip to the work</a>
 <header class="hero">
-  <canvas class="curtain" data-art="curtain" aria-hidden="true"></canvas>
+  <canvas id="scene" role="img" aria-label="A sunny vintage kitchen. A wreath of roses hangs on the wall with the name Rimmal Sheikh inside it. A smiling baker with short curly hair and a puffy cap holds out a heart-shaped cake while a gold phone rings."></canvas>
+  <h1 id="name"></h1>
   <nav aria-label="Main">
     <a href="#work" data-paper="tag"><span>Work</span></a>
     <a href="#about" data-paper="tag"><span>About</span></a>
     <a href="#contact" data-paper="tag"><span>Contact</span></a>
   </nav>
-  <div class="opening">
-    <div class="title">
-      <canvas data-art="wreath" aria-hidden="true"></canvas>
-      <h1 id="name"></h1>
-    </div>
-    <div class="stage">
-      <div class="gilt" data-paper="frame">
-        <canvas id="scene" width="1440" height="1080" role="img" aria-label="A sunny vintage kitchen. A smiling baker with short curly hair and a puffy cap holds out a heart-shaped cake while a gold phone rings."></canvas>
-      </div>
-      <button id="motion" type="button">Pause</button>
-    </div>
-  </div>
+  <button id="motion" type="button">Pause</button>
 </header>
 
 <main>

@@ -14,21 +14,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 [data-paper]{position:relative;isolation:isolate}
 .sheet{position:absolute;left:-12px;top:-12px;max-width:none;z-index:-1;pointer-events:none}
 
-.hero{position:relative;background:var(--boards) 0 0/320px;display:flex;flex-direction:column;align-items:center;min-height:100svh;overflow:hidden}
-.curtain{width:max(100%,1100px);max-width:none;height:auto;margin-top:-12px}
-@media (min-width:721px){.curtain{height:160px;object-fit:cover;object-position:50% 0}}
-nav{display:flex;gap:1.6rem;margin-top:.4rem;z-index:2}
+.hero{position:relative;height:max(100svh,460px);overflow:hidden;background:var(--paper)}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+nav{position:absolute;z-index:2;top:calc(var(--garland,60px) + .4rem);right:clamp(1rem,3vw,3rem);display:flex;gap:1.2rem}
 nav a{display:grid;place-items:center;min-height:44px;padding:0 1.3rem;color:var(--ink);text-decoration:none;transition:transform .2s}
 nav a:nth-child(odd){transform:rotate(-2deg)}nav a:nth-child(even){transform:rotate(1.5deg)}
 nav a:hover{transform:rotate(0) translateY(3px)}
-.opening{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(1rem,3vw,3rem);align-items:center;width:min(100%,1500px);padding:1.4rem clamp(1.2rem,4vw,4rem) 2.4rem}
-.title{position:relative;transform-origin:50% 0}
-.stage{justify-self:center;width:min(100%,calc((100svh - 300px)*1.333));min-width:min(100%,560px);text-align:right}
-.gilt{padding:20px}
-.gilt #scene{width:100%;height:auto;aspect-ratio:4/3}
-#motion{margin-top:1.1rem}
-.title canvas{width:100%;height:auto}
-#name.shown{position:absolute;inset:30% 20% auto;text-align:center;font-size:clamp(1.6rem,6vw,3.2rem);font-weight:400;line-height:1.1;overflow-wrap:anywhere}
+#motion{position:absolute;z-index:2;right:1.2rem;bottom:1.2rem}
+#name.shown{position:absolute;z-index:2;inset:22% auto auto 30%;text-align:center;font-size:clamp(1.6rem,6vw,3.2rem);font-weight:400;line-height:1.1;overflow-wrap:anywhere}
 
 section{position:relative;padding:7rem 1.5rem 5rem;scroll-margin-top:0}
 .lace{position:absolute;top:0;left:0;width:100%;height:74px;max-width:none;object-fit:cover}
@@ -75,7 +68,7 @@ dialog::backdrop{background:#2b1a14cc}
 .count{font-style:italic}
 .meta{margin:.5rem 0 1.1rem;color:var(--wine)}
 .turn{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
-.turn button,#motion{min-height:44px;padding:0 1.1rem;background:#ebb6b366;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
+.turn button,#motion{min-height:44px;padding:0 1.1rem;background:#f0cbc4;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
 .turn button:hover,#motion:hover{background:var(--pink)}
 
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
@@ -85,14 +78,10 @@ dialog::backdrop{background:#2b1a14cc}
   .picture.arrive{animation:swing 1.5s var(--wait) steps(18)}
   .ringing.arrive{animation:ring .5s .3s steps(4) 4}
   .pin.arrive{animation:swing 1.3s steps(16);transform-origin:50% 35%}
-  .title{animation:swing 1.8s steps(22)}
 }
 @keyframes swing{0%{transform:rotate(-2.6deg)}22%{transform:rotate(2deg)}44%{transform:rotate(-1.3deg)}66%{transform:rotate(.8deg)}84%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
 @keyframes ring{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
 @media (max-width:720px){
-  .hero{min-height:0}
-  .opening{grid-template-columns:1fr;gap:.4rem;padding-top:.6rem}.title{width:min(100%,480px);margin:auto}
-  .gilt{padding:14px}
   nav{gap:1rem}nav a{padding:0 .9rem}
   .cols,.call,.spread{grid-template-columns:1fr}
   .spread{gap:1rem;padding:2.2rem 1.8rem}
@@ -100,9 +89,4 @@ dialog::backdrop{background:#2b1a14cc}
   .say{text-align:center}.contact h2>canvas{margin-inline:auto}#links{justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media (max-width:1000px){
-  .hero{min-height:0}
-  .opening{grid-template-columns:1fr;gap:.8rem}
-  .title{width:min(100%,480px);margin:auto}
-  .stage{width:min(100%,720px);min-width:0}
-}
+@media (max-aspect-ratio:9/10){nav{left:0;right:0;justify-content:center}}

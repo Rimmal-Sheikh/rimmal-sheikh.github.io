@@ -98,7 +98,7 @@
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .17;
     tile(ctx, textures().grain, w, h, 0, 0, .9);
     ctx.globalAlpha = 1;
-    const v = ctx.createRadialGradient(w / 2, h / 2, h * .42, w / 2, h / 2, w * .68);
+    const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .42, w / 2, h / 2, Math.max(w, h) * .68);
     v.addColorStop(0, SB.shade(SB.PAL.gold, 0, 0)); v.addColorStop(1, SB.shade(SB.PAL.gold, 0, .2));
     ctx.fillStyle = v; ctx.fillRect(0, 0, w, h); ctx.restore();
   };

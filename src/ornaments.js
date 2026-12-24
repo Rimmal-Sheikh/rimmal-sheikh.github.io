@@ -303,7 +303,6 @@
     const e = easel(c, cx, y, 1, seed); e.shape([[0, 11], [-11, 0], [-9, -8], [-2, -7], [0, -3], [4, -8], [10, -7], [11, 1]], P.rose, 2.4, { blooms: 0 });
   };
 
-  A.curtain = [1500, 190, c => { SB.ruffle(c, -30, 20, 1560, 138, 400, { folds: 19, sag: 0, flare: 1.03 }); }];
   A.laceDown = [1560, 74, c => SB.lace(c, 1560, 600)];
 
   A.wreath = [800, 660, c => {
