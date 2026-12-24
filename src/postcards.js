@@ -66,5 +66,14 @@
     [30, 23].forEach((r, i) => SB.ink(g, SB.curve(ell(64, 64, r, r, 18), true), { w: 1.8, seed: 20 + i, closed: true, color: P.rose, alpha: .8 })); [-12, 0, 12].forEach((d, i) => SB.ink(g, SB.curve([[92, 58 + d], [106, 54 + d], [122, 61 + d], [140, 55 + d]], false), { w: 1.8, seed: 30 + i, color: P.rose, alpha: .8 }));
     g.save(); g.translate(64, 64); g.scale(.62, .62); SB.scene.heart.draw(g); g.restore();
   }];
-  SB.ART.postcardsTitle = [Math.ceil(SB.letterWidth('postcards', 50)) + 60, 124, g => SB.letter(g, 'postcards', 30, 78, 50, 930, 6)];
+// The pile on the window sill, tied with a ribbon: [turn, x, y] of each card's foot, bottom card first.
+  // Measured like the window itself. It is put together from the finished cards, so it costs almost nothing.
+  const PILE = SB.PILE = { at: { medals: [-13, 172, 471], trees: [11, 232, 470], air: [-6, 186, 476], sensor: [3, 204, 480] }, box: [84, 360, 236, 136], w: 124, h: 124 * H / W };
+  SB.pile = (cv, cards) => {
+    const [x0, y0, w, h] = PILE.box, k = PILE.w / W, res = 5, g = cv.getContext('2d'); cv.width = w * res; cv.height = h * res; g.scale(res, res); g.translate(-x0, -y0);
+    const put = ([r, x, y], f) => { g.save(); g.translate(x, y); g.rotate(r * Math.PI / 180); g.translate(-PILE.w / 2, -PILE.h); f(); g.restore(); };
+    Object.keys(PILE.at).forEach((name, i) => { if (cards[name]) put(PILE.at[name], () => { g.drawImage(cards[name], -M * k, -M * k, (W + M * 2) * k, (H + M * 2) * k); SB.ink(g, frame(0, 0, PILE.w, PILE.h), { w: 2.6, seed: 1500 + i, closed: true, amp: .5 }); }); });
+    put(PILE.at.sensor, () => { const band = SB.curve(box(20, 0, 9, PILE.h), true, 1); SB.wash(g, band, { color: P.rose, seed: 1520, cover: true, blooms: 0 }); SB.ink(g, band, { w: 2, seed: 1521, closed: true, amp: .3 }); SB.bow(g, 24.5, PILE.h * .48, .36, 1530); });
+    g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 3; i++) SB.scene.corner[2](g); // the roses stand in front
+  };
 })(window.SB);

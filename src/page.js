@@ -136,9 +136,12 @@
     document.body.classList.remove('reading'); document.title = siteTitle; if (askedCard() === null) return;
     if (history.state && history.state.fromWall) history.back(); else { history.replaceState(null, '', '#postcards'); $('#cards li:nth-child(' + (up + 1) + ') button').focus({ preventScroll: true }); }
   });
-  // Their pictures are painted one at a time once the kitchen is up, so they never hold it back.
-  const pictures = [...document.querySelectorAll('#cards li canvas')].map((cv, i) => () => paint(cv, 'card-' + posts[i].picture)), brush = () => { const f = pictures.shift(); if (f) { f(); setTimeout(brush, 80); } };
-  setTimeout(brush, /^#postcard/.test(location.hash) ? 0 : 1500);
+  // Their pictures are painted one at a time once the kitchen is up, so they never hold it back. Then the pile is made from them.
+  const pictures = [...document.querySelectorAll('#cards li canvas')], brush = i => {
+    if (i < pictures.length) { paint(pictures[i], 'card-' + posts[i].picture); return setTimeout(brush, 80, i + 1); }
+    SB.pile($('#pile canvas'), Object.fromEntries(posts.map((c, k) => [c.picture, pictures[k]]))); $('#pile').classList.add('ready');
+  };
+  setTimeout(brush, /^#postcard/.test(location.hash) ? 0 : 900, 0);
 
   // Art
   document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art, cv.dataset.stands));

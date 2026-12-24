@@ -67,7 +67,7 @@ at('opening the recipe book by keyboard keeps your place', 1440, 800, {}, async 
   await p.key('Tab'); assert.equal(await p.run(() => document.activeElement.hash), '#contents');
 });
 at('tabbing back to the closed recipe book brings it into view', 1440, 800, {}, async p => {
-  await p.go(6.6); await p.run(() => document.querySelector('#cards li:first-child button').focus({ preventScroll: true })); await p.key('Tab', true); await wait(300);
+  await p.go(7.6); await p.run(() => document.querySelector('#cards li:first-child button').focus({ preventScroll: true })); await p.key('Tab', true); await wait(300);
   assert.ok(await p.run(() => document.activeElement.matches('.cover'))); assert.ok(await p.run(reachable, '.cover'));
 });
 for (const [w, h] of [[1440, 800], [390, 844]]) at(`Ingredients are read before Method (${w}x${h})`, w, h, {}, async p => assert.ok(await p.run(() => !!(document.querySelector('#ingredients').compareDocumentPosition(document.querySelector('#method')) & 4))));

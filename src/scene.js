@@ -178,6 +178,7 @@
       if (v.shelf) { c.save(); c.translate(v.sx, v.sy); shelf(c); c.restore(); }
     },
     wreath,
+    corner: [room, win, vase, stove], // the window and what's around it, for screens with no window in the room
     front: [table, c => T.bowl(c, 572, 862, 1.02, 121), c => T.pin(c, 500, 893, .95, 131)],
     curtain: { name: 'curtain', box: [40, 80, 420, 180], pivot: [254, 105], draw: curtain },
     phone: { name: 'phone', box: [215, 655, 310, 205], pivot: [376, 840], draw: c => T.phone(c, 376, 838, .96, 48) },

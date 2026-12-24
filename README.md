@@ -34,7 +34,7 @@ The recipe book also has a contents page, at `https://rimmal-sheikh.github.io/#c
 
 ### Postcards
 
-The postcards after the recipe come from `postcards` in `src/content.js`. Leave `place`, `when` or `with` empty and that line isn't shown. `picture` is `sensor`, `air`, `trees` or `medals`; the paintings are in `src/postcards.js`. The same words are repeated near the top of `index.html` for visitors without JavaScript, so change both (the checks tell you if they differ). Each card has its own link, such as `https://rimmal-sheikh.github.io/#postcard-river`.
+The postcards after the recipe come from `postcards` in `src/content.js`. Leave `place`, `when` or `with` empty and that line isn't shown. `picture` is `sensor`, `air`, `trees` or `medals`; the paintings are in `src/postcards.js`. The pile on the window sill is made from the same four paintings; `PILE` in that file says where each one leans, so a new `picture` needs a place there too. The same words are repeated near the top of `index.html` for visitors without JavaScript, so change both (the checks tell you if they differ). Each card has its own link, such as `https://rimmal-sheikh.github.io/#postcard-river`.
 
 ### Share a project
 
