@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+<header class="hero">
+  <canvas class="curtain" data-art="curtain" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a href="#work" data-paper="tag"><span>Work</span></a>
+    <a href="#about" data-paper="tag"><span>About</span></a>
+    <a href="#contact" data-paper="tag"><span>Contact</span></a>
+  </nav>
+  <div class="opening">
+    <div class="title">
+      <canvas data-art="wreath" aria-hidden="true"></canvas>
+      <h1 id="name"></h1>
+    </div>
+    <div class="stage">
+      <div class="gilt" data-paper="frame">
+        <canvas id="scene" width="1440" height="1080" role="img" aria-label="A sunny vintage kitchen. A smiling baker with short curly hair and a puffy cap holds out a heart-shaped cake while a gold phone rings."></canvas>
+      </div>
+      <button id="motion" type="button">Pause</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="work" class="work">
+    <canvas class="lace" data-art="laceDown" aria-hidden="true"></canvas>
+    <div class="sign" data-paper="card">
+      <h2><canvas data-art="workTitle" aria-hidden="true"></canvas><span class="sr">The gallery</span></h2>
+      <p id="tagline"></p>
+    </div>
+    <ul id="gallery"></ul>
+  </section>
+
+  <section id="about" class="about">
+    <canvas class="lace" data-art="laceDown" aria-hidden="true"></canvas>
+    <div class="card" data-paper="card">
+      <canvas class="pin" data-art="bow" aria-hidden="true"></canvas>
+      <h2><canvas data-art="aboutTitle" aria-hidden="true"></canvas><span class="sr">About me: a small recipe</span></h2>
+      <div class="cols">
+        <div><h3>Ingredients</h3><ul id="ingredients"></ul></div>
+        <div id="method"><h3>Method</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <canvas class="lace" data-art="laceDown" aria-hidden="true"></canvas>
+    <div class="call">
+      <canvas class="ringing" data-art="ringing" role="img" aria-label="The gold phone, ringing"></canvas>
+      <div class="say">
+        <h2><canvas data-art="contactTitle" aria-hidden="true"></canvas><span class="sr">Contact: place an order</span></h2>
+        <p>Have a project in mind? Tell me what you are hungry for.</p>
+        <p><a id="email"></a></p>
+        <ul id="links"></ul>
+      </div>
+    </div>
+    <canvas class="vine" data-art="vine" aria-hidden="true"></canvas>
+  </section>
+</main>
+
+<dialog id="book" aria-labelledby="book-title">
+  <div class="spread" data-paper="book">
+    <div id="book-art"></div>
+    <div class="text">
+      <p id="book-count" class="count" aria-live="polite"></p>
+      <h2 id="book-title"></h2>
+      <p id="book-meta" class="meta"></p>
+      <p id="book-story"></p>
+      <p><a id="book-link" target="_blank" rel="noopener" hidden></a></p>
+      <div class="turn">
+        <button id="prev" type="button">Previous</button>
+        <button id="next" type="button">Next</button>
+        <button id="close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="src/config.js"></script>
+<script src="src/content.js"></script>
+<script src="src/ink.js"></script>
+<script src="src/paint.js"></script>
+<script src="src/motifs.js"></script>
+<script src="src/ornaments.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/character.js"></script>
+<script src="src/main.js"></script>
+<script src="src/page.js"></script>
+</body>
+</html>
