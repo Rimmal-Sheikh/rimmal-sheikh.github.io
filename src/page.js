@@ -7,13 +7,40 @@
     cv.width = Math.ceil(w * SB.RES); cv.height = Math.ceil(h * SB.RES); g.scale(SB.RES, SB.RES); draw(g, stands);
   };
 
+  // Small pieces made from the kitchen's own artwork
+  Object.assign(SB.ART, {
+    contentsTitle: [Math.ceil(SB.letterWidth('contents', 50)) + 60, 110, c => SB.letter(c, 'contents', 30, 82, 50, 930, 6)],
+    envelope: [200, 150, c => SB.things.letter(c, 100, 132, 1, 64)], bow: [190, 130, c => SB.bow(c, 95, 46, 1, 44, P.aqua)]
+  });
+
   // Text
-  $('#name').textContent = C.name; $('#tagline').textContent = C.tagline;
+  $('#name').textContent = C.name; const bow = el('canvas'); bow.dataset.art = 'bow'; bow.setAttribute('aria-hidden', 'true'); $('#tagline').append(bow, el('span', '', C.tagline));
   if (!SB.canLetter(C.name.toLowerCase())) $('#name').classList.add('shown'); // letters we cannot draw by hand
+  C.about.from.forEach(t => $('#from').append(el('span', '', t), ' '));
   C.about.ingredients.forEach(t => $('#ingredients').append(el('li', '', t)));
   C.about.method.forEach(t => $('#method').append(el('p', '', t)));
   $('#note').textContent = C.contact.note; const mail = $('#email'); mail.textContent = C.contact.email; mail.href = 'mailto:' + C.contact.email;
   C.contact.links.forEach(l => { const li = el('li'), a = el('a', '', l.label); a.href = l.url; li.append(a); $('#links').append(li); });
+  $('#copy').addEventListener('click', async () => {
+    const b = $('#copy'); clearTimeout(b.wait);
+    try { await navigator.clipboard.writeText(C.contact.email); b.textContent = 'Copied!'; } catch { getSelection().selectAllChildren(mail); b.textContent = 'Selected, now copy'; }
+    b.wait = setTimeout(() => { b.textContent = 'Copy email'; }, 2500);
+  });
+
+  // The résumé letter. Without a file, nothing points to it.
+  const letter = $('#letter'), file = C.resume.file;
+  if (file) { const li = el('li'), a = el('a', '', 'Résumé'); a.dataset.resume = ''; li.append(a); $('#links').append(li); $('#envelope').hidden = false; }
+  $('#letter-note').textContent = C.resume.note; $('#read').href = $('#download').href = file;
+  $('#letter-close').addEventListener('click', () => letter.close());
+  letter.addEventListener('click', e => { if (e.target === letter) letter.close(); }); letter.addEventListener('close', () => document.body.classList.remove('reading'));
+
+  // The contents page, numbered like a book
+  const row = (list, name, note, page, url) => { const li = el('li'), a = el('a', '', name); if (url) a.href = url; else a.dataset.resume = ''; li.append(a); if (note) li.append(el('small', '', note)); li.append(el('i'), el('span', '', page)); $(list).append(li); return a; };
+  let leafs = 0, back = null; // back: the contents line a project was opened from, and how far down the page that was
+  C.projects.forEach((p, i) => row('#index-work', p.title, p.subtitle, ++leafs, '#project-' + p.id).addEventListener('click', e => { e.preventDefault(); back = { link: e.currentTarget, y: scrollY }; history.pushState({ fromWall: true }, '', address(i)); open(i); }));
+  row('#index-about', 'A small recipe', 'who I am', ++leafs, '#about'); if (file) row('#index-about', 'Résumé', 'one letter, folded', ++leafs);
+  leafs++; row('#index-contact', 'Email', '', leafs, mail.href); C.contact.links.forEach(l => row('#index-contact', l.label, '', leafs, l.url));
+  document.querySelectorAll('[data-resume]').forEach(a => { a.href = file; a.addEventListener('click', e => { e.preventDefault(); letter.showModal(); document.body.classList.add('reading'); }); });
 
   // Gallery and project pages
   const dlg = $('#book'), inside = $('.inside'); let at = 0;
@@ -71,7 +98,7 @@
   const asked = () => { const m = location.hash.match(/^#project-(.*)$/); return m ? C.projects.findIndex(p => p.id === m[1]) : null; }; // null: not a project address. -1: no such project
   const open = i => { show(i); look(false); if (!dlg.open) dlg.showModal(); inside.scrollTop = dlg.scrollTop = 0; document.body.classList.add('reading'); document.title = C.projects[at].title + ' | ' + C.name; };
   const turnTo = i => { open((i + C.projects.length) % C.projects.length); history.replaceState(history.state, '', address(at)); };
-  const follow = () => { const i = asked(); if (i === null) { if (dlg.open) dlg.close(); } else if (i < 0) history.replaceState(null, '', '#work'); else open(i); };
+  const follow = () => { const i = asked(); if (i === null) { turnBook(); if (dlg.open) dlg.close(); if (back) { const { link, y } = back; back = null; requestAnimationFrame(() => requestAnimationFrame(() => { scrollTo({ top: y, behavior: 'instant' }); link.focus({ preventScroll: true }); })); } } else if (i < 0) history.replaceState(null, '', '#work'); else open(i); };
   $('#prev').addEventListener('click', () => turnTo(at - 1)); $('#next').addEventListener('click', () => turnTo(at + 1));
   $('#close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
@@ -80,7 +107,10 @@
     if (history.state && history.state.fromWall) history.back();
     else { history.replaceState(null, '', '#work'); if (frames[at]) frames[at].focus({ preventScroll: true }); } // came by a shared link
   });
+  // The recipe book opens at the recipe, or at the contents when the address asks for them.
+  let kitchen; const turnBook = () => { if (kitchen) kitchen.turn(location.hash === '#contents'); };
   addEventListener('popstate', follow);
+  document.querySelectorAll('a[href="#contents"], .index a[href="#about"]').forEach(a => a.addEventListener('click', () => setTimeout(() => { turnBook(); $(a.hash === '#contents' ? '#index-title' : '#first h2').focus({ preventScroll: true }); })));
 
   // Art
   document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art, cv.dataset.stands));
@@ -100,6 +130,6 @@
   };
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
   document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
-  SB.walk($);
+  kitchen = SB.walk($); turnBook();
   if (asked() !== null) { if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') $('#work').scrollIntoView({ behavior: 'instant' }); follow(); }
 })(window.SB);

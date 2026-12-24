@@ -31,6 +31,8 @@ nav a:hover{transform:rotate(0) translateY(3px)}
 /* the gallery wall: laid out at gallery size, then scaled with the camera */
 #wall{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;z-index:1}
 #gallery li{position:absolute}
+#tagline{position:absolute;width:max-content;padding:.75em 1.1em .6em;text-align:center;text-wrap:balance;font-style:italic;line-height:1.25;transform:translate(-50%,-50%) rotate(-1.5deg);pointer-events:none}
+#tagline>canvas:not(.sheet){position:absolute;left:50%;top:-.85em;width:2.7em;translate:-50% 0;max-width:none}
 .picture{display:block;position:relative;width:100%;padding:0;border:0;background:none;transform-origin:50% 5%;transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
 .picture>canvas{width:100%;height:auto}
 .picture:hover{transform:rotate(-1.6deg)}
@@ -55,24 +57,36 @@ li:nth-child(even)>.picture:hover{transform:rotate(1.6deg)}
 #left{transform:rotateY(180deg)}
 .open .cover{pointer-events:none;visibility:hidden}
 #recipe:not(.open) .page{pointer-events:none}
+#recipe:not(.open) .page a{visibility:hidden}
+.listing :is(#first,#method,.foot),#recipe:not(.listing) .index{display:none}
 h2>canvas{height:auto;margin:0 auto}
 #first h2>canvas{width:min(100%,360px)}
 #first h3{margin-top:.9rem}
 h3{font-size:1.4rem;font-weight:400;font-style:italic;color:var(--wine);margin-bottom:.4rem}
 #ingredients li{padding:.4rem 0;border-bottom:1px solid #4a2e2255}
 #method p+p{margin-top:.9rem}
+#from{margin:.2rem 0 0;text-align:center;font-style:italic;font-size:1rem;line-height:1.35}#from span{display:block}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;margin-top:.8rem}
+.foot a{display:inline-flex;align-items:center;gap:.6rem;min-height:44px}#envelope canvas{width:88px;height:auto;margin:-1rem 0}
+#index-title>canvas{width:min(70%,210px)}
+.index li{display:flex;align-items:baseline;gap:.5rem;padding:.1rem 0}.index li a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+.index small{font-style:italic;font-size:.95rem}.index i{flex:1;min-width:1rem;border-bottom:2px dotted #4a2e2288;transform:translateY(-.25em)}
+.index ul+h3{margin-top:1.1rem}
 .one .page{padding:1.7rem 1.7rem 1.9rem;font-size:1.02rem;line-height:1.45}
 .one #first h2>canvas{width:min(80%,260px)}
-.one #first h3{margin-top:.2rem}.one #ingredients li{padding:.2rem 0}.one #first{margin-bottom:1rem}
+.one #first h3{margin-top:.2rem}.one #ingredients li{padding:.2rem 0}.one #first{margin-bottom:1rem}.one #made{margin-bottom:1rem}.one .index small{display:none}
 
 /* the note beside the phone */
 #card{position:absolute;z-index:4;right:clamp(1.5rem,7vw,8rem);top:50%;transform:translateY(-50%);width:min(460px,42vw);padding:2.2rem 2.2rem 1.6rem;text-align:center;opacity:0;pointer-events:none}
 #card.on{pointer-events:auto}
 #card h2>canvas{width:min(100%,340px)}
+.mail{display:flex;flex-direction:column;align-items:center;margin-bottom:.4rem}
 #email{display:inline-flex;align-items:center;min-height:44px;margin:.4rem 0;font-size:clamp(1.2rem,2vw,1.55rem);overflow-wrap:anywhere}
+#note{text-wrap:balance}
 #links{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.6rem}
 #links a{display:inline-flex;align-items:center;min-height:44px}
-#hint{position:absolute;z-index:6;left:50%;bottom:1.4rem;translate:-50% 0;padding:.35rem 1.2rem;pointer-events:none;white-space:nowrap}
+#ways{position:absolute;z-index:6;left:50%;bottom:1.4rem;translate:-50% 0;display:flex;gap:1.1rem;white-space:nowrap}
+#hint,#to-contents{position:relative;display:grid;place-items:center;min-height:44px;padding:0 1.2rem;color:var(--ink)}#hint{pointer-events:none}
 
 dialog{border:0;background:none;padding:1.5rem;width:min(100vw,1020px);max-width:none;max-height:100dvh;color:inherit}
 dialog::backdrop{background:#2b1a14cc}
@@ -86,8 +100,8 @@ dialog::backdrop{background:#2b1a14cc}
 .count{font-style:italic}
 .meta{margin:.5rem 0 1.1rem;color:var(--wine)}
 .turn{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
-.turn button,#motion,#closer{min-height:44px;padding:0 1.1rem;background:#f0cbc4;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
-:is(.turn button,#motion,#closer):hover{background:var(--pink)}
+.turn :is(button,a),#motion,#closer,#copy{min-height:44px;padding:0 1.1rem;background:#f0cbc4;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
+:is(.turn button,.turn a,#motion,#closer,#copy):hover{background:var(--pink)}
 
 @media (prefers-reduced-motion:no-preference){
   .arrive li:not([data-place=shelf]) .picture{animation:swing 1.5s steps(18)}
@@ -109,6 +123,15 @@ dialog::backdrop{background:#2b1a14cc}
 @media (max-width:720px) and (max-height:620px){#book-art{max-width:150px}}
 @media (max-width:380px){.turn{flex-wrap:nowrap}.tight .turn{gap:.35rem}.turn button{padding:0 .5rem;font-size:1rem}}
 @media (max-height:480px){dialog{padding:1rem}.tight .spread{padding:1.6rem 2.4rem;max-height:calc(100dvh - 2rem)}}
+
+/* the résumé letter */
+#letter{width:min(100vw,570px)}
+.sheet-of-paper{position:relative;padding:2.4rem 2rem 2.2rem;text-align:center}
+.sheet-of-paper>canvas:not(.sheet){width:200px;height:auto;margin:0 auto .8rem}
+#letter h2{font-size:2rem;font-weight:400;line-height:1.1;margin-bottom:.5rem}
+#letter-note{max-width:15em;margin:auto}
+#letter .turn{justify-content:center;margin-top:1.2rem}
+.turn a{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 
 /* a project's second page */
 #book #story h2{font-size:clamp(1.7rem,3.2vw,2.3rem);margin-bottom:1.4rem}
@@ -134,6 +157,7 @@ thead th{font-weight:400;font-style:italic;color:var(--wine)}tbody th{font-weigh
 @media (max-width:759px),(orientation:portrait){
   #card{right:auto;left:50%;top:clamp(4.6rem,14vh,11rem);transform:translateX(-50%);width:min(430px,calc(100vw - 3rem));padding:1.4rem 1.4rem 1rem}
   #card h2>canvas{width:min(78%,270px)}
-  #hint{left:1.4rem;translate:none}
+  #ways{left:1.4rem;translate:none}
 }
-@media (max-height:480px){nav{gap:.7rem}nav a{padding:0 .8rem;font-size:1rem}#card{padding:1rem 1.4rem .6rem}#card h2>canvas{width:200px}}
+@media (max-height:480px){nav{gap:.7rem}nav a{padding:0 .8rem;font-size:1rem}#card{padding:1rem 1.4rem .6rem}#card h2>canvas{width:200px}.mail{flex-flow:row wrap;justify-content:center;gap:0 .7rem}#email{font-size:1.1rem;margin:0}#copy{padding:0 .7rem;font-size:1rem}#letter .sheet-of-paper{padding:1.4rem 2rem}#letter .sheet-of-paper>canvas:not(.sheet){width:110px}}
+@media (max-width:640px){#to-contents{display:none}} /* no room beside Pause on a phone; the recipe page links to the contents */

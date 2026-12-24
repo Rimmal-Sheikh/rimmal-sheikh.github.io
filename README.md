@@ -24,6 +24,14 @@ Find it in `src/content.js` and change the text between the quotes. Type an apos
 
 Empty fields are never shown. "Look a little closer" appears on a project once it has a story: any of `problem`, `design`, `process`, `decisions`, `challenges`, `results`, `limitations`, `learned` or `nextSteps`. Facts such as `myRole`, `team` and `technologies` sit beside the story.
 
+### The label, the recipe and the résumé
+
+In `src/content.js`, `tagline` is the label on the landing page and `about` is the recipe. The label finds its own clear spot on every screen; the checks fail if it ever covers something.
+
+To add a résumé, put the PDF in `work/` and write its path in `resume.file`, such as `work/rimmal-sheikh-resume.pdf`. The envelope, the contents line and the contact link then appear by themselves. While `file` is empty, nothing mentions a résumé. The PDF will be public, so check it for anything private first.
+
+The recipe book also has a contents page, at `https://rimmal-sheikh.github.io/#contents`. It lists every project automatically.
+
 ### Share a project
 
 Each project has its own address: `https://rimmal-sheikh.github.io/#project-` followed by its `id`, such as `#project-balancing-on-rebar`.
@@ -54,7 +62,7 @@ Contact links are at the bottom of `src/content.js`. There is no résumé on the
 Needs Node 22 or newer and Google Chrome.
 
 ```bash
-node --test tests/site.test.mjs tests/projects.test.mjs
+node --test tests/site.test.mjs tests/projects.test.mjs tests/personal.test.mjs
 ```
 
 This covers content, project pages, keyboard use, small screens, sharing tags and the no-JavaScript version. It doesn't cover Safari, Firefox, real phones or screen readers.

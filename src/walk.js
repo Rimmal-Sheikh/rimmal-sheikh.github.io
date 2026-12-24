@@ -1,15 +1,14 @@
 // Scrolling walks a camera around the kitchen: the whole room, the gallery wall, the recipe book, the phone.
 // Distances below are in screens scrolled.
 (function (SB) {
-  const STOPS = { top: 0, work: 1.3, about: 3.4, contact: 5.1 }, END = 5.1;
+  const STOPS = { top: 0, work: 1.3, about: 3.4, contents: 3.4, contact: 5.1 }, END = 5.1, READ = 3.4, READ_FOR = .55; // READ: where the open book starts to scroll, and for how long
   const ease = (t, a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u;
 
   SB.walk = function ($) {
     const walk = $('#walk'), wall = $('#wall'), book = $('#recipe'), leaf = $('#leaf'), card = $('#card'), frames = [...document.querySelectorAll('#gallery li')], calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const left = $('#left'), right = $('#right'), first = $('#first');
-    let v, w, h, cams, page, narrow, live, at = -1;
-    walk.style.height = (END + 1) * 100 + 'svh';
-    Object.keys(STOPS).forEach(id => { const s = document.getElementById(id); if (s) s.style.top = STOPS[id] * 100 + 'svh'; });
+    const left = $('#left'), right = $('#right'), first = $('#first'), made = $('#made'), label = $('#tagline'), ways = $('#ways');
+    let v, w, h, cams, page, narrow, live, at = -1, extra = 0; // extra: more scrolling for a page taller than the screen
+    const place = () => { walk.style.height = (END + 1 + extra) * 100 + 'svh'; Object.keys(STOPS).forEach(id => { const s = document.getElementById(id); if (s) s.style.top = (STOPS[id] + (id === 'contact' ? extra : 0)) * 100 + 'svh'; }); }; place();
 
     // A camera that puts world point (x, y) at screen point (sx, sy), kept inside the room.
     const aim = (k, x, y, sx, sy) => { k = Math.max(k, cams ? cams.room.k : 0); return { k, x: Math.min(v.W - w / k, Math.max(0, x - sx / k)), y: Math.min(v.H - h / k, Math.max(0, y - sy / k)) }; };
@@ -36,22 +35,40 @@
       const put = (li, x, y, f, base) => { li.style.cssText = `left:${(x - f / 2) * kg}px;top:${(y - f / 420 * base) * kg}px;width:${f * kg}px`; };
       frames.forEach(li => { const p = li.dataset.place; p === 'shelf' ? put(li, ...q.stand, 432) : put(li, ...q.hang[p.slice(-1) - 1], q.f, 20); }); // wall-1 to wall-4
       wall.dataset.size = Math.round(q.f * kg) < 190 ? 'small' : '';
-      cams.kg = kg;
+      cams.kg = kg; hang(kg / k0, kg);
 
       // the recipe book: two pages on a wide screen, one on a phone
       narrow = w < 760; page = { w: narrow ? Math.min(w - 40, 420) : Math.min(450, w * .43) };
-      (narrow ? right : left).prepend(first);
-      book.classList.toggle('one', narrow); [left, right].forEach(p => { p.style.height = ''; }); book.style.width = page.w + 'px';
-      page.h = Math.max(narrow ? 0 : left.offsetHeight, right.offsetHeight, page.w * 1.12); [left, right].forEach(p => { p.style.height = page.h + 'px'; }); book.style.height = page.h + 'px';
-      at = -1; move();
+      (narrow ? right : left).prepend(first, made); book.classList.toggle('one', narrow); pages(); move();
       const spot = (c, kinds) => ({ x: c.x, y: c.y, w: w / c.k, h: h / c.k, k: c.k, kinds });
       live && live.sharpen(tall ? [spot(cams.wall, ['back']), spot(cams.low, ['back']), spot(cams.phone, ['back', 'front'])] : [spot(cams.wall, ['back']), spot(cams.phone, ['back', 'front'])]);
+    }
+
+    // Measures the two open pages and makes both as tall as the taller one.
+    function pages() {
+      [left, right].forEach(p => { p.style.height = ''; }); book.style.width = page.w + 'px';
+      page.h = Math.max(narrow ? 0 : left.offsetHeight, right.offsetHeight, page.w * 1.12); [left, right].forEach(p => { p.style.height = page.h + 'px'; }); book.style.height = page.h + 'px';
+      extra = Math.max(0, (page.h + 80 - h) / h - READ_FOR); place(); at = -1;
+    }
+
+    // Hangs the label in the clear space nearest the wreath: on the green wall between the stove and the
+    // table, under the shelf when there is no room there, or beside the frames on a phone.
+    function hang(up, kg) {
+      const a = v.W / v.H, s = v.wall.shelf, k = kg / up, under = s.y + 80 * s.g, m = 10 / k;
+      const [x0, y0, x1, y1] = a >= 1.15 ? v.window ? [325, v.dy + 666, v.dx + 212, v.dy + 830] : [322, under, v.dx + 672, v.dy + 615]
+        : a >= .62 ? [v.window ? 470 : 24, under, v.dx + 672, v.window ? v.dy + 615 : v.dy + 470] : [v.wall.rect[2] - 6, v.nail.y + 468, v.W - m, v.sy + 232];
+      // Two lines if they fit, or one long line where the space is low and wide. Smaller letters only if neither does.
+      const css = label.style, wide = (x1 - x0) * kg, fits = () => label.offsetHeight + label.offsetWidth * .03 <= (y1 - y0) * kg;
+      for (let px = Math.min(28, Math.max(16, k * 33)); px >= 14.5; px -= .5) { css.fontSize = px * up + 'px'; css.maxWidth = Math.min(wide, 15 * px * up) + 'px'; if (fits()) break; css.maxWidth = wide + 'px'; if (fits()) break; }
+      const half = label.offsetWidth / kg / 2 + 3, near = a >= 1.15 && v.window || a < .62 ? (x0 + x1) / 2 : s.x; // centred in its space, or under the shelf
+      css.left = Math.min(x1 - half, Math.max(x0 + half, near)) * kg + 'px'; css.top = (y0 + y1) / 2 * kg + 'px';
     }
 
     function move() {
       if (!v || !live) return;
       let t = Math.max(0, -walk.getBoundingClientRect().top / h);
-      if (calm.matches) t = t < .65 ? 0 : t < 2.4 ? (cams.low === cams.wall || t < 1.75 ? 1.3 : 2) : t < 4.3 ? 3.4 + (t > 3.7 ? .5 : 0) : END; // cut between stops instead of gliding
+      if (t > READ) t = t < READ + READ_FOR + extra ? READ + (t - READ) * READ_FOR / (READ_FOR + extra) : t - extra;
+      if (calm.matches) t = t < .65 ? 0 : t < 2.4 ? (cams.low === cams.wall || t < 1.75 ? 1.3 : 2) : t < 4.3 ? Math.min(READ + READ_FOR, Math.max(READ, t)) : END; // cut between stops instead of gliding
       t = Math.min(END, t); if (t === at) return; at = t;
       const c = t < 1.2 ? between(cams.room, cams.wall, ease(t, .08, 1.2)) : t < 2.1 ? between(cams.wall, cams.low, ease(t, 1.4, 2)) : t < 4.1 ? between(cams.low, cams.book, ease(t, 2.1, 2.9)) : between(cams.book, cams.phone, ease(t, 4.1, 4.95));
       c.close = t > 4.6; live.look(c);
@@ -59,13 +76,13 @@
       const near = ease(t, .7, 1.15); wall.style.setProperty('--near', near); if (near > .5) wall.classList.add('arrive');
       // the book rises off its shelf, opens, and goes back
       const up = ease(t, 2.2, 3) * (1 - ease(t, 4, 4.6)), open = ease(t, 2.65, 3.3) * (1 - ease(t, 3.95, 4.35)), b = v.wall.book, s0 = b[2] * c.k / page.h;
-      const room = h - 24 - page.h, y1 = room >= 60 ? 40 + room / 2 - 12 : mix(66, Math.min(66, h - 14 - page.h), ease(t, 3.4, 3.95)), s = mix(s0, 1, up);
+      const room = h - 24 - page.h, y1 = room >= 60 ? 40 + room / 2 - 12 : mix(66, Math.min(66, h - 14 - page.h), Math.min(1, Math.max(0, (t - READ) / READ_FOR))), s = mix(s0, 1, up), flat = mix(b[2] * c.k * (v.W / v.H >= 1.15 ? .893 : .8) / page.w, 1, up); // the closed cover keeps its shape however long the pages are
       const x1 = narrow ? (w - page.w) / 2 : w / 2 - page.w / 2 * (1 - open), x = mix((b[0] - c.x) * c.k, x1, up), y = mix((b[1] - c.y) * c.k - page.h * s0, y1, up);
-      book.style.transform = `translate(${x}px,${y}px) scale(${s})`; leaf.style.transform = `perspective(2200px) rotateY(${-180 * open}deg)`;
+      book.style.transform = `translate(${x}px,${y}px) scale(${flat},${s})`; leaf.style.transform = `perspective(2200px) rotateY(${-180 * open}deg)`;
       $('#veil').style.opacity = open * .5; book.classList.toggle('open', open > .5);
       $('#motion').classList.toggle('margin', narrow && open > .1 && y1 + page.h > h - 80); // on a small screen Pause moves into the page's margin, off the words
       const say = ease(t, 4.6, 4.95); card.style.opacity = say; card.style.translate = `0 ${(1 - say) * 30}px`; card.classList.toggle('on', say > .5);
-      $('#hint').style.opacity = 1 - ease(t, .05, .35);
+      const off = 1 - ease(t, .05, .35); ways.style.opacity = off; ways.style.visibility = off ? '' : 'hidden'; label.style.opacity = 1 - ease(t, .1, .7);
       $('nav').style.setProperty('--garland', 92 * cams.room.k * (1 - ease(t, .1, .8)) + 'px');
     }
 
@@ -74,9 +91,11 @@
     let wait = 0; addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; move(); }); }, { passive: true });
     calm.addEventListener('change', () => { at = -1; move(); });
     // Tabbing to something brings the camera to it.
-    const visit = (box, stop, a, b) => box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && (at < a || at > b)) scrollTo({ top: STOPS[stop] * h, behavior: 'instant' }); });
+    const visit = (box, stop, a, b) => box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && (at < a || at > b)) scrollTo({ top: (STOPS[stop] + (stop === 'contact' ? extra : 0)) * h, behavior: 'instant' }); });
     const cover = $('.cover'); visit(wall, 'work', 1, 2.2); visit(cover, 'work', 1, 2.2); visit(card, 'contact', 4.9, 9);
     // Opening the book hides its cover, so the keyboard moves on to the page inside.
     cover.addEventListener('click', () => setTimeout(() => first.querySelector('h2').focus({ preventScroll: true })));
+    // Turns the open book to its contents, or back to the recipe.
+    return { turn: on => { if (book.classList.contains('listing') === on) return; book.classList.toggle('listing', on); if (v) { pages(); move(); } } };
   };
 })(window.SB);

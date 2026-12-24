@@ -17,7 +17,7 @@
 //   links         [{ label: 'Code', url: 'https://...' }]
 SB.CONTENT = {
   name: 'Rimmal Sheikh',
-  tagline: 'Engineering projects and other things I have made.',
+  tagline: 'Engineering, design, and the space where they align',
   projects: [
     {
       id: 'balancing-on-rebar', title: 'Balancing on Rebar', subtitle: 'EGR 101 for Skanska', year: '2026', place: 'wall-1', picture: 'boot',
@@ -140,8 +140,16 @@ SB.CONTENT = {
     }
   ],
   about: {
-    ingredients: ['Websites in JavaScript and TypeScript', 'Hands-on prototyping and testing', 'Circuits with Arduino and KiCad', 'A generous helping of roses and bows'],
-    method: ['I\u2019m Rimmal, an engineering student at Duke. I like to start with an everyday problem, like a full laundry room, a pond that could hurt your dog, or a boot slipping through rebar, and build something that helps.', 'Some of what I make lives on a screen, and some of it straps onto your foot. Either way, I want it to be clear, useful and a little bit lovely.']
+    from: ['From the kitchen of Rimmal Sheikh,', 'Electrical & Computer Engineering at Duke'],
+    ingredients: ['Circuits and embedded systems', 'Websites and software', 'Human-centered design', 'Hands-on prototyping and testing', 'Curiosity about the environment', 'Visual storytelling', 'A generous helping of roses and bows'],
+    method: [
+      'I\u2019m Rimmal, an engineering student at Duke, from Lahore, Pakistan. I like finding out how things work, from a single circuit to the bigger systems around it.',
+      'I usually start with an everyday problem, like a full laundry room, a pond that could hurt your dog, or a boot slipping through rebar. I\u2019m drawn to the environment, and to design for communities that are often overlooked.',
+      'I also like telling a story with pictures, which is how this kitchen happened.',
+      'Some of what I make lives on a screen, and some of it straps onto your foot. Either way, I want it to be clear, useful and a little bit lovely.'
+    ]
   },
+  // The résumé letter. While file is empty, nothing on the site mentions a résumé.
+  resume: { file: '', note: 'The tidy version, folded up and ready to take with you.' },
   contact: { note: 'Say hi, or ask me about anything on the wall.', email: 'rimmal.sheikh@duke.edu', links: [{ label: 'GitHub', url: 'https://github.com/Rimmal-Sheikh' }, { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rimmal-sheikh-22610a266/' }] }
 };
