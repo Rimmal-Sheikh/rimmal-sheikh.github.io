@@ -18,7 +18,7 @@ const openProject = async (p, i = 0) => { await p.go(1.3); await p.run(i => docu
 const reachable = sel => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && !!t && e.contains(t); };
 
 // Content
-const FIELDS = { id: 'string', title: 'string', subtitle: 'string', year: 'string', date: 'string', category: 'string', status: 'string', place: 'string', picture: 'string', story: 'string', image: 'string', imageAlt: 'string', link: 'string', linkText: 'string', myRole: 'string', users: 'string', problem: 'string', process: 'string', decisions: 'string', challenges: 'string', results: 'string', limitations: 'string', learned: 'string', nextSteps: 'string', technologies: 'array', images: 'array', documents: 'array', links: 'array' };
+const FIELDS = { id: 'string', title: 'string', subtitle: 'string', year: 'string', date: 'string', category: 'string', status: 'string', place: 'string', picture: 'string', story: 'string', image: 'string', imageAlt: 'string', link: 'string', linkText: 'string', myRole: 'string', users: 'string', problem: 'string', process: 'string', decisions: 'string', challenges: 'string', results: 'string', limitations: 'string', learned: 'string', nextSteps: 'string', team: 'string', design: 'string', criteria: 'array', technologies: 'array', images: 'array', documents: 'array', links: 'array' };
 test('every project has every field, so nothing is missing by accident', () => {
   for (const p of C.projects) for (const [f, kind] of Object.entries(FIELDS)) assert.equal(Array.isArray(p[f]) ? 'array' : typeof p[f], kind, `${p.title}: ${f}`);
 });
@@ -28,13 +28,10 @@ test('project ids are unique and work in a web address', () => {
 test('no two projects share a place on the wall', () => {
   const used = C.projects.map(p => p.place).filter(Boolean); assert.ok(used.length); assert.equal(new Set(used).size, used.length); used.forEach(p => assert.match(p, /^(wall-[1-4]|shelf)$/));
 });
-at('a sixth project never covers another frame, and can still be opened', 1440, 800, {}, async p => {
-  const r = await p.run(async () => {
-    const q = structuredClone(SB.CONTENT); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:1440px;height:800px';
-    const html = (await (await fetch('index.html')).text()).replace('<script src="src/ink.js">', '<script>SB.CONTENT.projects.push({...SB.CONTENT.projects[0],id:"sixth",title:"Sixth",place:""})</' + 'script><script src="src/ink.js">').replace('<head>', '<head><base href="/">');
-    f.srcdoc = html; document.body.append(f); await new Promise(r => { f.onload = r; }); await new Promise(r => setTimeout(r, 1500)); const d = f.contentDocument;
-    const hung = d.querySelectorAll('.picture').length; d.querySelector('.picture').click(); d.querySelector('#prev').click(); return { hung, title: d.querySelector('#book-title').textContent };
-  }); assert.deepEqual(r, { hung: 5, title: 'Sixth' });
+const addSixth = () => { let sb; Object.defineProperty(window, 'SB', { get: () => sb, set: x => { let c; sb = x; Object.defineProperty(sb, 'CONTENT', { get: () => c, set: q => { c = q; c.projects.push({ ...c.projects[0], id: 'sixth', title: 'Sixth', place: '' }); } }); } }); };
+at('a sixth project never covers another frame, and can still be opened', 1440, 800, { first: addSixth }, async p => {
+  assert.equal(await p.run(() => document.querySelectorAll('.picture').length), 5); await openProject(p); await p.run(() => document.querySelector('#prev').click()); await wait(200);
+  assert.deepEqual(await p.run(() => [document.querySelector('#book-title').textContent, location.hash]), ['Sixth', '#project-sixth']); await p.run(() => document.querySelector('#close').click()); await wait(300);
 });
 
 // Project overlay
@@ -115,4 +112,4 @@ at('without JavaScript, the name, projects and contact links can still be read',
 test('the poster preview is light and the originals are kept', async () => {
   const size = await there(C.projects[0].image); assert.ok(size && size <= 260e3, `${size} bytes`); assert.equal(await there('work/balancing-on-rebar-poster.jpg'), 667241); assert.equal(await there('work/balancing-on-rebar-poster.pdf'), 10009283);
 });
-at('all pictures and links to files on this site exist', 1440, 800, {}, async p => assert.deepEqual(await p.run(async files => { const bad = []; for (const f of files) if (f && !/^https?:/.test(f) && !(await fetch(f)).ok) bad.push(f); return bad; }, C.projects.flatMap(p => [p.image, p.link])), []));
+at('all pictures and links to files on this site exist', 1440, 800, {}, async p => assert.deepEqual(await p.run(async files => { const bad = []; for (const f of files) if (f && !/^https?:/.test(f) && !(await fetch(f)).ok) bad.push(f); return bad; }, C.projects.flatMap(p => [p.image, p.link, ...p.images.map(i => i.src), ...p.documents.map(d => d.url)])), []));

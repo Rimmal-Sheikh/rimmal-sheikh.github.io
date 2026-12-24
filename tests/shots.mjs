@@ -4,7 +4,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { open, wait } from './browser.mjs';
-const [, , job, a, b] = process.argv, SIZES = [[1440, 800, 2], [1920, 1080, 1], [1024, 768, 1], [768, 1024, 1], [844, 390, 2], [430, 932, 2], [390, 844, 2], [320, 568, 2]];
+const [, , job, a, b, part] = process.argv, SIZES = [[1440, 800, 2], [1920, 1080, 1], [1024, 768, 1], [768, 1024, 1], [844, 390, 2], [430, 932, 2], [390, 844, 2], [320, 568, 2]].filter((_, i) => !part || i % 2 === part - 1); // part: 1 or 2 takes half the sizes, so two can run side by side
 if (job === 'take') {
   const site = await open(a); await mkdir(b, { recursive: true });
   for (const [w, h, dpr] of SIZES) { // one at a time: several kitchens at once can run Chrome out of picture memory

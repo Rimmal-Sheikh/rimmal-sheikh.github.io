@@ -22,22 +22,65 @@
     const picture = () => { const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true'); paint(cv, 'pic-' + p.picture); return cv; };
     if (p.image) { const im = el('img'); im.alt = p.imageAlt || p.title; im.onerror = () => im.replaceWith(picture()); im.src = p.image; art.append(im); } else art.append(picture());
     $('#book-title').textContent = p.title; $('#book-meta').textContent = p.subtitle + ', ' + p.year; $('#book-story').textContent = p.story;
-    const a = $('#book-link'); a.hidden = !p.link; if (p.link) { a.href = p.link; a.textContent = p.linkText || 'See the project'; a.append(el('span', 'sr', ' (opens in a new tab)')); }
+    const a = $('#book-link'); a.hidden = !p.link; $('#closer').hidden = !hasStory(p); if (p.link) { a.href = p.link; a.textContent = p.linkText || 'See the project'; a.append(el('span', 'sr', ' (opens in a new tab)')); }
     $('#book-count').textContent = 'Page ' + (at + 1) + ' of ' + C.projects.length; inside.scrollTop = 0;
   };
+  // The second page: a project's full story. Anything not written yet is left out.
+  const SECTIONS = [['problem', 'The problem'], ['design', 'How it works'], ['process', 'The process'], ['decisions', 'Why it\u2019s made this way'], ['challenges', 'The tricky parts'], ['results', 'How it did'], ['limitations', 'What it can\u2019t do yet'], ['learned', 'What I learned'], ['nextSteps', 'What\u2019s next']];
+  const FACTS = [['users', 'Made for'], ['team', 'Team'], ['myRole', 'My part'], ['date', 'When'], ['category', 'Kind of work'], ['status', 'Where it is now'], ['technologies', 'Made with']];
+  const hasStory = p => SECTIONS.some(([f]) => p[f]);
+  const away = (label, url) => { const a = el('a', '', label); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('span', 'sr', ' (opens in a new tab)')); return a; };
+  const tell = p => {
+    const box = $('#story'); box.textContent = '';
+    const title = el('h2', '', p.title); title.tabIndex = -1;
+    const facts = el('dl', 'facts'), body = el('div', 'body'), columns = el('div', 'columns');
+    FACTS.forEach(([f, name]) => { const v = Array.isArray(p[f]) ? p[f].join(', ') : p[f]; if (v) { const d = el('div'); d.append(el('dt', '', name), el('dd', '', v)); facts.append(d); } });
+    const figures = el('div', 'figures');
+    p.images.forEach(m => { const f = el('figure', m.wide ? 'wide' : ''), im = el('img'); im.alt = m.alt; im.src = m.src; f.append(im); if (m.caption) f.append(el('figcaption', '', m.caption)); figures.append(f); });
+    let shown = !p.images.length;
+    SECTIONS.forEach(([f, name]) => {
+      if (!p[f]) return; const sec = el('section'); sec.append(el('h3', '', name)); p[f].split('\n\n').forEach(t => sec.append(el('p', '', t)));
+      if (f === 'results' && p.criteria.length) {
+        const t = el('table'), hr = el('tr'), tb = el('tbody'), th = el('thead'); ['Goal', 'Target', 'Result'].forEach(n => { const h = el('th', '', n); h.scope = 'col'; hr.append(h); }); th.append(hr);
+        p.criteria.forEach(c => { const r = el('tr'), h = el('th', '', c.goal); h.scope = 'row'; r.append(h, el('td', '', c.target), el('td', c.result === 'Met' ? '' : 'no', c.result)); tb.append(r); }); t.append(th, tb); sec.append(t);
+      }
+      body.append(sec); if (!shown && (f === 'design' || !p.design)) { body.append(figures); shown = true; }
+    });
+    const more = [...p.documents, ...p.links]; if (more.length) { const sec = el('section'), ul = el('ul', 'more'); more.forEach(m => { const li = el('li'); li.append(away(m.label, m.url)); ul.append(li); }); sec.append(el('h3', '', 'More to see'), ul); body.append(sec); }
+    if (facts.childElementCount) columns.append(facts); else columns.classList.add('single'); columns.append(body); box.append(el('p', 'count', 'A closer look'), title, columns);
+  };
+  // On a small screen, and always on the second page, the words scroll inside the paper and the buttons stay below them.
+  const tight = matchMedia('(max-width:720px),(max-height:690px)');
+  const arrange = () => { const on = tight.matches || dlg.classList.contains('closer'); dlg.classList.toggle('tight', on); (on ? $('.spread') : $('.text')).append($('.turn')); if (on) inside.tabIndex = 0; else inside.removeAttribute('tabindex'); };
+  const look = closer => { if (closer) tell(C.projects[at]); dlg.classList.toggle('closer', closer); $('#story').hidden = $('#turn-back').hidden = !closer; $('#book-art').hidden = $('.text').hidden = closer; arrange(); inside.scrollTop = dlg.scrollTop = 0; };
+  arrange(); tight.addEventListener('change', arrange);
+  $('#closer').addEventListener('click', () => { look(true); $('#story h2').focus({ preventScroll: true }); });
+  $('#turn-back').addEventListener('click', () => { look(false); $('#closer').focus(); });
+
+  const frames = [];
   C.projects.forEach((p, i) => {
     if (!p.place) return; // no frame on the wall, but Previous and Next still reach it
-    const li = el('li'), b = el('button', 'picture'), cv = el('canvas'), t = el('span', 'label'); b.type = 'button';
+    const li = el('li'), b = el('button', 'picture'), cv = el('canvas'), t = el('span', 'label'); b.type = 'button'; frames[i] = b;
     cv.dataset.art = 'pic-' + p.picture; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label';
     t.append(el('strong', '', p.title), el('small', '', p.subtitle)); b.append(cv, t); li.dataset.place = p.place; if (p.place === 'shelf') { b.classList.add('stands'); cv.dataset.stands = 1; } li.append(b); $('#gallery').append(li);
-    b.addEventListener('click', () => { show(i); dlg.showModal(); inside.scrollTop = dlg.scrollTop = 0; document.body.classList.add('reading'); });
+    b.addEventListener('click', () => { history.pushState({ fromWall: true }, '', address(i)); open(i); });
   });
-  $('#close').addEventListener('click', () => dlg.close()); dlg.addEventListener('close', () => document.body.classList.remove('reading'));
-  // On a small screen the words scroll inside the page and the buttons stay below them.
-  const tight = matchMedia('(max-width:720px),(max-height:690px)'), arrange = () => { (tight.matches ? $('.spread') : $('.text')).append($('.turn')); if (tight.matches) inside.tabIndex = 0; else inside.removeAttribute('tabindex'); };
-  arrange(); tight.addEventListener('change', arrange);
-  $('#prev').addEventListener('click', () => show(at - 1)); $('#next').addEventListener('click', () => show(at + 1));
+
+  // Every project has its own address, #project-<id>. Back closes it, and a shared link opens it.
+  const siteTitle = document.title, address = i => '#project-' + C.projects[i].id;
+  const asked = () => { const m = location.hash.match(/^#project-(.*)$/); return m ? C.projects.findIndex(p => p.id === m[1]) : null; }; // null: not a project address. -1: no such project
+  const open = i => { show(i); look(false); if (!dlg.open) dlg.showModal(); inside.scrollTop = dlg.scrollTop = 0; document.body.classList.add('reading'); document.title = C.projects[at].title + ' | ' + C.name; };
+  const turnTo = i => { open((i + C.projects.length) % C.projects.length); history.replaceState(history.state, '', address(at)); };
+  const follow = () => { const i = asked(); if (i === null) { if (dlg.open) dlg.close(); } else if (i < 0) history.replaceState(null, '', '#work'); else open(i); };
+  $('#prev').addEventListener('click', () => turnTo(at - 1)); $('#next').addEventListener('click', () => turnTo(at + 1));
+  $('#close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => {
+    document.body.classList.remove('reading'); document.title = siteTitle; if (asked() === null) return; // closed by Back
+    if (history.state && history.state.fromWall) history.back();
+    else { history.replaceState(null, '', '#work'); if (frames[at]) frames[at].focus({ preventScroll: true }); } // came by a shared link
+  });
+  addEventListener('popstate', follow);
 
   // Art
   document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art, cv.dataset.stands));
@@ -58,4 +101,5 @@
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
   document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
   SB.walk($);
+  if (asked() !== null) { if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') $('#work').scrollIntoView({ behavior: 'instant' }); follow(); }
 })(window.SB);

@@ -2,6 +2,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--paper)}
 body{margin:0;color:var(--ink);font:1.125rem/1.6 Baskerville,"Libre Baskerville","Hoefler Text","Palatino Linotype",Georgia,serif;overflow-x:hidden}
+[hidden]{display:none!important}
 canvas{display:block;max-width:100%}
 h1,h2,h3,p,ul{margin:0;padding:0}
 ul{list-style:none}
@@ -9,7 +10,7 @@ a{color:var(--wine);text-underline-offset:.2em}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--wine);outline-offset:6px;border-radius:4px}
 .sr,#name:not(.shown){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-:is(#book-title,#first h2):focus{outline:none}
+:is(#book-title,#first h2,#story h2):focus{outline:none}
 .skip{position:absolute;left:1rem;top:-5rem;z-index:9;background:var(--paper);padding:.6rem 1rem}
 .skip:focus{top:1rem}
 [data-paper]{isolation:isolate}
@@ -80,13 +81,13 @@ dialog::backdrop{background:#2b1a14cc}
 .reading{overflow:hidden}html:has(>.reading){scrollbar-gutter:stable}
 #book-art canvas,#book-art img{width:100%;height:auto}
 #book-art img{display:block;border:2px solid var(--ink);outline:7px solid #b8935a;outline-offset:0;margin:7px;width:calc(100% - 14px)}
-#book-link{display:inline-flex;align-items:center;min-height:44px;margin-top:.6rem}
+#book-link{display:inline-flex;align-items:center;min-height:44px}
 #book h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:400;line-height:1.1;overflow-wrap:anywhere}
 .count{font-style:italic}
 .meta{margin:.5rem 0 1.1rem;color:var(--wine)}
 .turn{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
-.turn button,#motion{min-height:44px;padding:0 1.1rem;background:#f0cbc4;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
-.turn button:hover,#motion:hover{background:var(--pink)}
+.turn button,#motion,#closer{min-height:44px;padding:0 1.1rem;background:#f0cbc4;border:2px solid var(--ink);border-radius:14px 9px 16px 8px/9px 15px 8px 14px;transition:background .2s}
+:is(.turn button,#motion,#closer):hover{background:var(--pink)}
 
 @media (prefers-reduced-motion:no-preference){
   .arrive li:not([data-place=shelf]) .picture{animation:swing 1.5s steps(18)}
@@ -97,18 +98,36 @@ dialog::backdrop{background:#2b1a14cc}
   .spread{grid-template-columns:1fr;gap:1rem;padding:2.2rem 1.8rem}
   #book-art{max-width:230px;margin:auto}
 }
-/* small screens: the paper stays put, the words scroll inside it, and the buttons stay in reach */
-@media (max-width:720px),(max-height:690px){
-  .spread{display:flex;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 3rem)}
-  .inside{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.6rem;margin:0 -.6rem}
-  .inside:focus-visible{outline-offset:-3px}
-  .turn{margin-top:0;padding-top:.9rem}
-}
-@media (min-width:721px) and (max-height:690px){.turn{padding-left:calc(50% + 1.5rem)}} /* under the words, as on a tall screen */
-@media (max-width:720px){.inside{grid-template-columns:1fr;gap:1rem}.turn{justify-content:center;gap:.5rem}.turn button{padding:0 .85rem}}
+/* small screens and second pages: the paper stays put, the words scroll inside it, and the buttons stay in reach */
+.tight .spread{display:flex;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 3rem)}
+.tight .inside{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.6rem;margin:0 -.6rem}
+.tight .inside:focus-visible{outline-offset:-3px}
+.tight .turn{margin-top:0;padding-top:.9rem}
+.closer .inside{display:block}
+@media (min-width:721px){.tight:not(.closer) .turn{padding-left:calc(50% + 1.5rem)}} /* under the words, as on a tall screen */
+@media (max-width:720px){.tight .inside{grid-template-columns:1fr;gap:1rem}.tight .turn{justify-content:center;gap:.5rem}.turn button{padding:0 .85rem}}
 @media (max-width:720px) and (max-height:620px){#book-art{max-width:150px}}
-@media (max-width:380px){.turn{flex-wrap:nowrap;gap:.35rem}.turn button{padding:0 .5rem;font-size:1rem}}
-@media (max-height:480px){dialog{padding:1rem}.spread{padding:1.6rem 2.4rem;max-height:calc(100dvh - 2rem)}}
+@media (max-width:380px){.turn{flex-wrap:nowrap}.tight .turn{gap:.35rem}.turn button{padding:0 .5rem;font-size:1rem}}
+@media (max-height:480px){dialog{padding:1rem}.tight .spread{padding:1.6rem 2.4rem;max-height:calc(100dvh - 2rem)}}
+
+/* a project's second page */
+#book #story h2{font-size:clamp(1.7rem,3.2vw,2.3rem);margin-bottom:1.4rem}
+.onward{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.2rem;margin-top:.6rem}
+.columns{display:grid;grid-template-columns:13rem 1fr;gap:2.6rem;align-items:start}.columns.single{grid-template-columns:1fr}
+@media (min-width:721px){.facts{position:sticky;top:0}}
+.facts{margin:0}.facts div{padding:.5rem 0;border-bottom:1px solid #4a2e2255}
+.facts dt{font-style:italic;color:var(--wine)}.facts dd{margin:0;line-height:1.4}
+.body section{margin-bottom:1.5rem}.body section:last-child{margin-bottom:0}.body section p+p{margin-top:.7rem}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:end;margin-bottom:1.5rem}
+figure{margin:0}figure.wide{grid-column:1/-1}
+figure img{display:block;width:calc(100% - 10px);margin:5px;height:auto;border:2px solid var(--ink);outline:5px solid var(--gold)}
+figcaption{margin-top:.6rem;font-style:italic;font-size:1rem;line-height:1.35}
+table{width:100%;margin-top:.8rem;border-collapse:collapse;line-height:1.35}
+th,td{padding:.45rem .8rem .45rem 0;text-align:left;vertical-align:top;border-bottom:1px solid #4a2e2255}
+thead th{font-weight:400;font-style:italic;color:var(--wine)}tbody th{font-weight:600}td:last-child{padding-right:0;white-space:nowrap}td.no{font-style:italic;color:var(--wine)}
+.more a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:720px){.columns{grid-template-columns:1fr;gap:1.4rem}table{font-size:1rem}th,td{padding-right:.5rem}}
+@media (max-width:480px){.closer :is(#prev,#next){display:none}.figures{grid-template-columns:1fr}td:last-child{white-space:normal}}
 .plain{max-width:42rem;margin:auto;padding:2rem 1.5rem}.plain h1{font-weight:400}.plain h2{font-size:1.4rem;font-weight:400;color:var(--wine);margin:1.6rem 0 .3rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media (max-aspect-ratio:9/10){nav{left:0;right:0;justify-content:center}}

@@ -22,7 +22,11 @@ A copy of the same words sits near the top of `index.html`, inside `<noscript>`,
 
 Find it in `src/content.js` and change the text between the quotes. Type an apostrophe as `\u2019`, because a plain `'` ends the text.
 
-Empty case-study fields are never shown. The case-study fields (`problem`, `myRole`, `results` and so on) are ready to fill in, but the site doesn't display them yet.
+Empty fields are never shown. "Look a little closer" appears on a project once it has a story: any of `problem`, `design`, `process`, `decisions`, `challenges`, `results`, `limitations`, `learned` or `nextSteps`. Facts such as `myRole`, `team` and `technologies` sit beside the story.
+
+### Share a project
+
+Each project has its own address: `https://rimmal-sheikh.github.io/#project-` followed by its `id`, such as `#project-balancing-on-rebar`.
 
 ### Add a project
 
@@ -50,7 +54,7 @@ Contact links are at the bottom of `src/content.js`. There is no résumé on the
 Needs Node 22 or newer and Google Chrome.
 
 ```bash
-node --test tests/site.test.mjs
+node --test tests/site.test.mjs tests/projects.test.mjs
 ```
 
 This covers content, project pages, keyboard use, small screens, sharing tags and the no-JavaScript version. It doesn't cover Safari, Firefox, real phones or screen readers.
@@ -67,7 +71,13 @@ node tests/shots.mjs compare reference/before reference/after
 
 ## Publish
 
-GitHub Pages serves the `main` branch, so whatever reaches `main` goes live within a few minutes. Work on another branch, check it, then:
+GitHub Pages serves the `main` branch, so whatever reaches `main` goes live within a few minutes. Work on another branch. When you're done, update the version numbers in the file links, so visitors never get a mix of old and new files:
+
+```bash
+node tests/stamp.mjs
+```
+
+Run the checks, commit, then:
 
 ```bash
 git switch main

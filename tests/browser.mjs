@@ -26,13 +26,14 @@ export async function open(root) {
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => { waiting.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params, sessionId })); });
 
   // A fresh page at one screen size.
-  async function page(width, height, { at = '', dpr = 1, calm = false, js = true, slow = 1, settle = 700 } = {}) {
+  async function page(width, height, { at = '', dpr = 1, calm = false, js = true, slow = 1, first = null, settle = 700 } = {}) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' }), { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const cdp = (m, p) => send(m, p, sessionId), errors = [];
     listeners.push(m => { if (m.sessionId !== sessionId) return; if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value).join(' ')); });
     await cdp('Page.enable'); await cdp('Runtime.enable');
     await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: false });
     await cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
+    if (first) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(${first})()` });
     if (calm) await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     if (!js) await cdp('Emulation.setScriptExecutionDisabled', { value: true });
     if (slow > 1) await cdp('Emulation.setCPUThrottlingRate', { rate: slow });
@@ -52,5 +53,6 @@ export async function open(root) {
       close: () => send('Target.closeTarget', { targetId })
     };
   }
-  return { page, base, close: async () => { const gone = new Promise(r => chrome.once('exit', r)); await send('Browser.close').catch(() => {}); await gone; ws.close(); server.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5 }); } };
+  return { page, base, close: async () => { const gone = new Promise(r => chrome.once('exit', r)), stuck = setTimeout(() => chrome.kill('SIGKILL'), 4000); send('Browser.close').catch(() => {}); await gone; clearTimeout(stuck); chrome.stderr.destroy(); // a leftover helper can hold this open and keep the checks from ending
+    ws.close(); server.closeAllConnections(); server.close(); await rm(profile, { recursive: true, force: true, maxRetries: 5 }); } };
 }
