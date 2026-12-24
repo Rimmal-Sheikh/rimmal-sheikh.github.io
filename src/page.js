@@ -8,7 +8,6 @@
   };
 
   // Text
-  document.title = C.name + ' | Portfolio';
   $('#name').textContent = C.name; $('#tagline').textContent = C.tagline;
   if (!SB.canLetter(C.name.toLowerCase())) $('#name').classList.add('shown'); // letters we cannot draw by hand
   C.about.ingredients.forEach(t => $('#ingredients').append(el('li', '', t)));
@@ -17,22 +16,26 @@
   C.contact.links.forEach(l => { const li = el('li'), a = el('a', '', l.label); a.href = l.url; li.append(a); $('#links').append(li); });
 
   // Gallery and project pages
-  const dlg = $('#book'); let at = 0;
+  const dlg = $('#book'), inside = $('.inside'); let at = 0;
   const show = i => {
     at = (i + C.projects.length) % C.projects.length; const p = C.projects[at], art = $('#book-art'); art.textContent = '';
     const picture = () => { const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true'); paint(cv, 'pic-' + p.picture); return cv; };
     if (p.image) { const im = el('img'); im.alt = p.imageAlt || p.title; im.onerror = () => im.replaceWith(picture()); im.src = p.image; art.append(im); } else art.append(picture());
-    $('#book-title').textContent = p.title; $('#book-meta').textContent = p.role + ', ' + p.year; $('#book-story').textContent = p.story;
+    $('#book-title').textContent = p.title; $('#book-meta').textContent = p.subtitle + ', ' + p.year; $('#book-story').textContent = p.story;
     const a = $('#book-link'); a.hidden = !p.link; if (p.link) { a.href = p.link; a.textContent = p.linkText || 'See the project'; a.append(el('span', 'sr', ' (opens in a new tab)')); }
-    $('#book-count').textContent = 'Page ' + (at + 1) + ' of ' + C.projects.length;
+    $('#book-count').textContent = 'Page ' + (at + 1) + ' of ' + C.projects.length; inside.scrollTop = 0;
   };
   C.projects.forEach((p, i) => {
+    if (!p.place) return; // no frame on the wall, but Previous and Next still reach it
     const li = el('li'), b = el('button', 'picture'), cv = el('canvas'), t = el('span', 'label'); b.type = 'button';
     cv.dataset.art = 'pic-' + p.picture; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label';
-    t.append(el('strong', '', p.title), el('small', '', p.role)); b.append(cv, t); if (i === 4) { b.classList.add('stands'); cv.dataset.stands = 1; } li.append(b); $('#gallery').append(li);
-    b.addEventListener('click', () => { show(i); dlg.showModal(); });
+    t.append(el('strong', '', p.title), el('small', '', p.subtitle)); b.append(cv, t); li.dataset.place = p.place; if (p.place === 'shelf') { b.classList.add('stands'); cv.dataset.stands = 1; } li.append(b); $('#gallery').append(li);
+    b.addEventListener('click', () => { show(i); dlg.showModal(); inside.scrollTop = dlg.scrollTop = 0; document.body.classList.add('reading'); });
   });
-  $('#close').addEventListener('click', () => dlg.close());
+  $('#close').addEventListener('click', () => dlg.close()); dlg.addEventListener('close', () => document.body.classList.remove('reading'));
+  // On a small screen the words scroll inside the page and the buttons stay below them.
+  const tight = matchMedia('(max-width:720px),(max-height:690px)'), arrange = () => { (tight.matches ? $('.spread') : $('.text')).append($('.turn')); if (tight.matches) inside.tabIndex = 0; else inside.removeAttribute('tabindex'); };
+  arrange(); tight.addEventListener('change', arrange);
   $('#prev').addEventListener('click', () => show(at - 1)); $('#next').addEventListener('click', () => show(at + 1));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
@@ -54,5 +57,5 @@
   };
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
   document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
-  SB.walk($, C.projects.length);
+  SB.walk($);
 })(window.SB);

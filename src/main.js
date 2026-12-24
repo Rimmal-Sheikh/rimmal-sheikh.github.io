@@ -32,8 +32,16 @@
 
   const S = SB.RES;
   const sheet = (w, h, draw, res) => { const q = res || S, cv = SB.canvas(Math.ceil(w * q), Math.ceil(h * q)), g = cv.getContext('2d'); g.scale(q, q); draw(g); return cv; };
-  // Moving parts get three versions whose ink wobbles differently.
-  const part = (p, res) => ({ box: p.box, pivot: p.pivot, art: [0, 1, 2].map(b => { SB.BOIL = b; try { return sheet(p.box[2], p.box[3], g => { g.translate(-p.box[0], -p.box[1]); p.draw(g); }, res); } finally { SB.BOIL = 0; } }) });
+  // Moving parts get three versions whose ink wobbles differently. The first is painted straight away; the
+  // other two follow in spare moments, so the kitchen appears sooner. Until then the first stands in for them.
+  const later = []; let busy = false;
+  const spare = () => { const f = later.shift(); if (f) f(); busy = later.length > 0; if (busy) setTimeout(spare, 0); };
+  const part = (p, res) => {
+    const version = b => { SB.BOIL = b; try { return sheet(p.box[2], p.box[3], g => { g.translate(-p.box[0], -p.box[1]); p.draw(g); }, res); } finally { SB.BOIL = 0; } };
+    const q = { box: p.box, pivot: p.pivot, art: [version(0)] };
+    [1, 2].forEach(b => later.push(() => { q.art[b] = version(b); })); if (!busy) { busy = true; setTimeout(spare, 60); }
+    return q;
+  };
 
   // Everything that looks the same on every screen, painted once.
   function prepare() {
@@ -58,7 +66,7 @@
       const o = m.at || q.pivot, s = m.s || 1;
       g.translate(o[0] + (m.x || 0), o[1] + (m.y || 0)); g.rotate(m.r || 0); g.transform(1, 0, m.k || 0, 1, 0, 0); g.scale(s, s * (m.sy || 1)); g.translate(-o[0], -o[1]);
       if (m.a != null) g.globalAlpha = m.a;
-      g.drawImage(q.art[p.boil], q.box[0], q.box[1], q.box[2], q.box[3]); g.restore();
+      g.drawImage(q.art[p.boil] || q.art[0], q.box[0], q.box[1], q.box[2], q.box[3]); g.restore();
     };
     const from = (x, y) => g.setTransform(z, 0, 0, z, (x - cam.x) * z, (y - cam.y) * z);
     const sharp = kind => art.close.forEach(q => { if (q.kind === kind && z > S) g.drawImage(q.art, q.x, q.y, q.w, q.h); });

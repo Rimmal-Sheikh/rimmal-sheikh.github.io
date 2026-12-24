@@ -1,0 +1,89 @@
+# Rimmal Sheikh's portfolio
+
+A watercolor kitchen you scroll through: a gallery wall, a recipe book and a telephone. Live at https://rimmal-sheikh.github.io.
+
+Plain HTML, CSS and JavaScript. There is nothing to install or build. The artwork is drawn by the code in `src/`, so there are no illustration files.
+
+## See it on your computer
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Change the words
+
+Everything is in `src/content.js`: projects, recipe and contact details. The top of that file explains every field.
+
+A copy of the same words sits near the top of `index.html`, inside `<noscript>`, for visitors without JavaScript. Change both. The checks below fail if a project title, link, ingredient or email address no longer matches.
+
+### Edit a project
+
+Find it in `src/content.js` and change the text between the quotes. Type an apostrophe as `\u2019`, because a plain `'` ends the text.
+
+Empty case-study fields are never shown. The case-study fields (`problem`, `myRole`, `results` and so on) are ready to fill in, but the site doesn't display them yet.
+
+### Add a project
+
+1. Copy an existing project, from `{` to `}`, and paste it after a comma.
+2. Give it a new `id`, such as `river-sensor`. Don't change an `id` once you have shared it.
+3. Set `place`. The wall has five: `wall-1` to `wall-4`, and `shelf`. To feature the new project, move its place over from an old one and leave the old one's `place` empty. A project without a place has no frame, but Previous and Next still reach it.
+4. Add it to the `<noscript>` part of `index.html`.
+
+### Replace a picture
+
+Put the file in `work/`, then set `image` to its path and `imageAlt` to a short description. About 900 pixels wide and under 250 KB is plenty. Keep the full-size original too. On a Mac:
+
+```bash
+sips -Z 900 -s format jpeg -s formatOptions 72 work/original.jpg --out work/preview.jpg
+```
+
+A project with no `image` shows its painting instead.
+
+### Contact links and résumé
+
+Contact links are at the bottom of `src/content.js`. There is no résumé on the site yet. When there is, replacing it will mean saving the new PDF over the old one with the same name.
+
+## Check it
+
+Needs Node 22 or newer and Google Chrome.
+
+```bash
+node --test tests/site.test.mjs
+```
+
+This covers content, project pages, keyboard use, small screens, sharing tags and the no-JavaScript version. It doesn't cover Safari, Firefox, real phones or screen readers.
+
+To see whether a change altered the artwork, take pictures before and after:
+
+```bash
+node tests/shots.mjs take . reference/before
+node tests/shots.mjs take . reference/after
+node tests/shots.mjs compare reference/before reference/after
+```
+
+`node tests/speed.mjs` measures loading.
+
+## Publish
+
+GitHub Pages serves the `main` branch, so whatever reaches `main` goes live within a few minutes. Work on another branch, check it, then:
+
+```bash
+git switch main
+git merge your-branch
+git push
+```
+
+If the kitchen's look changes, replace `share-preview.jpg` (1200 x 630), the picture shown when someone shares the link.
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `src/content.js` | All the words and projects |
+| `src/page.js` | Fills the page, project pages, paper panels |
+| `src/walk.js` | Scroll stops, camera, recipe book, contact card |
+| `src/main.js` | Animation and the Pause button |
+| `src/scene.js`, `character.js`, `ornaments.js` | The kitchen, the baker, the frames and flowers |
+| `src/ink.js`, `paint.js`, `motifs.js` | Pen, watercolor and shared shapes. A small change here alters every drawing |

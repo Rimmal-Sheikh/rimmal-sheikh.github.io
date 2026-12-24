@@ -4,7 +4,7 @@
   const STOPS = { top: 0, work: 1.3, about: 3.4, contact: 5.1 }, END = 5.1;
   const ease = (t, a, b) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u;
 
-  SB.walk = function ($, count) {
+  SB.walk = function ($) {
     const walk = $('#walk'), wall = $('#wall'), book = $('#recipe'), leaf = $('#leaf'), card = $('#card'), frames = [...document.querySelectorAll('#gallery li')], calm = matchMedia('(prefers-reduced-motion: reduce)');
     const left = $('#left'), right = $('#right'), first = $('#first');
     let v, w, h, cams, page, narrow, live, at = -1;
@@ -34,7 +34,7 @@
 
       // frames, sized for the gallery view
       const put = (li, x, y, f, base) => { li.style.cssText = `left:${(x - f / 2) * kg}px;top:${(y - f / 420 * base) * kg}px;width:${f * kg}px`; };
-      frames.forEach((li, i) => i === 4 ? put(li, ...q.stand, 432) : put(li, ...q.hang[i % 4], q.f, 20));
+      frames.forEach(li => { const p = li.dataset.place; p === 'shelf' ? put(li, ...q.stand, 432) : put(li, ...q.hang[p.slice(-1) - 1], q.f, 20); }); // wall-1 to wall-4
       wall.dataset.size = Math.round(q.f * kg) < 190 ? 'small' : '';
       cams.kg = kg;
 
@@ -63,6 +63,7 @@
       const x1 = narrow ? (w - page.w) / 2 : w / 2 - page.w / 2 * (1 - open), x = mix((b[0] - c.x) * c.k, x1, up), y = mix((b[1] - c.y) * c.k - page.h * s0, y1, up);
       book.style.transform = `translate(${x}px,${y}px) scale(${s})`; leaf.style.transform = `perspective(2200px) rotateY(${-180 * open}deg)`;
       $('#veil').style.opacity = open * .5; book.classList.toggle('open', open > .5);
+      $('#motion').classList.toggle('margin', narrow && open > .1 && y1 + page.h > h - 80); // on a small screen Pause moves into the page's margin, off the words
       const say = ease(t, 4.6, 4.95); card.style.opacity = say; card.style.translate = `0 ${(1 - say) * 30}px`; card.classList.toggle('on', say > .5);
       $('#hint').style.opacity = 1 - ease(t, .05, .35);
       $('nav').style.setProperty('--garland', 92 * cams.room.k * (1 - ease(t, .1, .8)) + 'px');
@@ -74,6 +75,8 @@
     calm.addEventListener('change', () => { at = -1; move(); });
     // Tabbing to something brings the camera to it.
     const visit = (box, stop, a, b) => box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && (at < a || at > b)) scrollTo({ top: STOPS[stop] * h, behavior: 'instant' }); });
-    visit(wall, 'work', 1, 2.2); visit(card, 'contact', 4.9, 9);
+    const cover = $('.cover'); visit(wall, 'work', 1, 2.2); visit(cover, 'work', 1, 2.2); visit(card, 'contact', 4.9, 9);
+    // Opening the book hides its cover, so the keyboard moves on to the page inside.
+    cover.addEventListener('click', () => setTimeout(() => first.querySelector('h2').focus({ preventScroll: true })));
   };
 })(window.SB);
