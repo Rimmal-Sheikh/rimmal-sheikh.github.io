@@ -2,9 +2,9 @@
 (function (SB) {
   const C = SB.CONTENT, $ = s => document.querySelector(s), P = SB.PAL;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const paint = (cv, name) => {
+  const paint = (cv, name, stands) => {
     const [w, h, draw] = SB.ART[name], g = cv.getContext('2d');
-    cv.width = Math.ceil(w * SB.RES); cv.height = Math.ceil(h * SB.RES); g.scale(SB.RES, SB.RES); draw(g);
+    cv.width = Math.ceil(w * SB.RES); cv.height = Math.ceil(h * SB.RES); g.scale(SB.RES, SB.RES); draw(g, stands);
   };
 
   // Text
@@ -13,7 +13,7 @@
   if (!SB.canLetter(C.name.toLowerCase())) $('#name').classList.add('shown'); // letters we cannot draw by hand
   C.about.ingredients.forEach(t => $('#ingredients').append(el('li', '', t)));
   C.about.method.forEach(t => $('#method').append(el('p', '', t)));
-  const mail = $('#email'); mail.textContent = C.contact.email; mail.href = 'mailto:' + C.contact.email;
+  $('#note').textContent = C.contact.note; const mail = $('#email'); mail.textContent = C.contact.email; mail.href = 'mailto:' + C.contact.email;
   C.contact.links.forEach(l => { const li = el('li'), a = el('a', '', l.label); a.href = l.url; li.append(a); $('#links').append(li); });
 
   // Gallery and project pages
@@ -29,7 +29,7 @@
   C.projects.forEach((p, i) => {
     const li = el('li'), b = el('button', 'picture'), cv = el('canvas'), t = el('span', 'label'); b.type = 'button';
     cv.dataset.art = 'pic-' + p.picture; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label';
-    t.append(el('strong', '', p.title), el('small', '', p.role)); b.append(cv, t); li.append(b); $('#gallery').append(li);
+    t.append(el('strong', '', p.title), el('small', '', p.role)); b.append(cv, t); if (i === 4) { b.classList.add('stands'); cv.dataset.stands = 1; } li.append(b); $('#gallery').append(li);
     b.addEventListener('click', () => { show(i); dlg.showModal(); });
   });
   $('#close').addEventListener('click', () => dlg.close());
@@ -37,9 +37,7 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
   // Art
-  const root = document.documentElement.style;
-  ['boards', 'roses', 'swirls'].forEach(k => root.setProperty('--' + k, SB.tile(k)));
-  document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art));
+  document.querySelectorAll('canvas[data-art]').forEach(cv => paint(cv, cv.dataset.art, cv.dataset.stands));
 
   // Paper panels are painted to fit their text, and repainted when that size changes.
   const panel = (box, kind) => {
@@ -56,9 +54,5 @@
   };
   const ro = new ResizeObserver(es => es.forEach(e => panel(e.target, e.target.dataset.paper)));
   document.querySelectorAll('[data-paper]').forEach(b => ro.observe(b, { box: 'border-box' })); // padding changes count too
-  SB.live = SB.play($('#scene'), $('#motion'));
-
-  // Pictures swing on their nails, and the phone rings, as each comes into view.
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('arrive'); seen.unobserve(e.target); } }), { threshold: .35 });
-  document.querySelectorAll('.picture, .ringing, .pin').forEach((n, i) => { n.style.setProperty('--wait', (i % 3) * 120 + 'ms'); seen.observe(n); });
+  SB.walk($, C.projects.length);
 })(window.SB);

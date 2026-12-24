@@ -61,24 +61,6 @@
     }
   };
 
-  SB.lace = function (c, W, seed, up) {
-    const r = SB.rng(seed), n = Math.round(W / 52), w = W / n, pale = SB.shade(P.paper, .45);
-    c.save(); if (up) { c.translate(0, 74); c.scale(1, -1); }
-    for (let i = 0; i < n; i++) {
-      const x = i * w, m = x + w / 2, d = 50 + r() * 5, sd = seed + i * 20;
-      const p = SB.curve([...cn(x - 1, 8), [x + 3, 28], [x + w * .22, d - 5], [m, d + 2], [x + w * .8, d - 6], [x + w - 3, 28], ...cn(x + w + 1, 8)], true, 2);
-      SB.wash(c, p, { color: P.pink, seed: sd, cover: pale, strength: .3, blooms: 0, shift: [0, 0] }); SB.ink(c, p, { w: 2.4, seed: sd + 1, closed: true, amp: .8 });
-      for (let k = 0; k < 7; k++) { const a = .3 + k * .42; SB.ink(c, SB.curve(ell(m - Math.cos(a) * w * .34, 17 + Math.sin(a) * 27, 2.6, 2.9, 7), true, 1), { w: 1.2, seed: sd + 2 + k, amp: .3, closed: true, taper: 4 }); }
-      for (let k = 0; k < 5; k++) { const a = -1.57 + k * 1.257; SB.ink(c, SB.curve(ell(m + Math.cos(a) * 5.5, 25 + Math.sin(a) * 5.5, 3.6, 3.6, 7), true, 1), { w: 1.1, seed: sd + 10 + k, amp: .3, closed: true, taper: 4 }); }
-      SB.wash(c, SB.blob(m, 25, 2.6, 2.6, r, .2), { color: P.rose, seed: sd + 16, blooms: 0, shift: [0, 0] });
-    }
-    const b = SB.curve([...cn(-6, -4), ...cn(W + 6, -4), ...cn(W + 6, 10), ...cn(-6, 10)], true);
-    SB.wash(c, b, { color: P.aqua, seed: seed + 9, cover: true, blooms: 3, shift: [0, 0] });
-    SB.ink(c, SB.curve([[-9, 10], [W / 2, 11], [W + 9, 10]]), { w: 2.8, seed: seed + 8 });
-    c.restore();
-  };
-
-  /* ---- Things on the table. Origin is bottom center. ---- */
   const T = SB.things = {};
 
   T.phone = function (c, x, y, s, seed) {
@@ -303,8 +285,6 @@
     const e = easel(c, cx, y, 1, seed); e.shape([[0, 11], [-11, 0], [-9, -8], [-2, -7], [0, -3], [4, -8], [10, -7], [11, 1]], P.rose, 2.4, { blooms: 0 });
   };
 
-  A.laceDown = [1560, 74, c => SB.lace(c, 1560, 600)];
-
   A.wreath = [800, 660, c => {
     const cx = 400, cy = 335, rx = 318, ry = 250, ring = (k, j) => Array.from({ length: 26 }, (_, i) => { const a = i / 26 * TAU; return [cx + Math.cos(a) * rx * k + Math.sin(a * 5 + j) * 7, cy + Math.sin(a) * ry * k + Math.cos(a * 4 + j) * 7]; });
     const inner = SB.curve(ring(.95, 0), true);
@@ -322,13 +302,8 @@
     letters(c, 'portfolio', cx, cy + 148, 24, 590, 3); flourish(c, cx, cy + 183, 90, 595);
   }];
 
-  A.vine = [1000, 130, c => {
-    SB.vine(c, [[24, 70], [130, 46], [250, 82], [370, 54], [440, 66]], 801, { gap: 38, leaf: 40 }); SB.vine(c, [[976, 62], [866, 84], [750, 46], [630, 78], [560, 64]], 830, { gap: 38, leaf: 40 });
-    SB.leaf(c, 470, 70, 3.0, 62, 850); SB.leaf(c, 530, 68, .15, 62, 853); SB.rose(c, 456, 74, 29, 860); SB.rose(c, 546, 72, 28, 863); SB.rose(c, 500, 64, 45, 866);
-  }];
-
   const heading = (t, seed) => [Math.ceil(SB.letterWidth(t, 50)) + 90, 180, c => { const cx = (SB.letterWidth(t, 50) + 90) / 2; letters(c, t, cx, 106, 50, seed, 6); flourish(c, cx, 156, 120, seed + 40); }];
-  A.workTitle = heading('the gallery', 900); A.aboutTitle = heading('a small recipe', 930); A.contactTitle = heading('place an order', 960);
+  A.aboutTitle = heading('a small recipe', 930); A.contactTitle = heading('find me here!', 960);
 
   // Framed pictures: alternating rectangular and oval gilt frames, each with its own wallpaper.
   function wallpaper(c, k, x, y, w, h, seed) {
@@ -338,10 +313,10 @@
     if (k % 3 === 2) for (let j = 0; j < h / 62; j++) for (let i = 0; i < w / 66; i++) { const p = [], a0 = r() * 6, X = x + i * 66 + (j % 2) * 33 + 8, Y = y + j * 62 + 22; for (let q = 0; q <= 14; q++) p.push([X + Math.cos(a0 + q * .6) * q * 1.1, Y + Math.sin(a0 + q * .6) * q * 1.1]); SB.ink(c, SB.curve(p, false, 2), { w: 2.8, seed: seed + j * 9 + i, color: P.paper }); }
   }
   ['teacup', 'cake', 'perfume', 'vase', 'letter', 'buttons', 'dog', 'washer', 'field', 'boot', 'planner'].forEach((name, k) => {
-    A['pic-' + name] = [420, 460, c => {
+    A['pic-' + name] = [420, 460, (c, stands) => { // stands: on a shelf, so no ribbon or nail
       const oval = k % 2 === 1, cx = 210, cy = 248, sd = 1000 + k * 90;
       const f = (a, b) => SB.curve(oval ? ell(cx, cy, a, b, 18) : box(cx - a, cy - b, a * 2, b * 2), true, 2), ground = [P.paper, P.sage, P.aqua, P.pink, P.sage, P.rose, P.aqua, P.aqua, P.aqua, P.pink, P.sage][k], scene = { dog: 1, field: 1, boot: 1 }[name];
-      SB.ink(c, SB.curve([[cx - 76, 84], [cx - 30, 40], [cx, 22]]), { w: 2.6, seed: sd }); SB.ink(c, SB.curve([[cx + 76, 84], [cx + 32, 42], [cx, 22]]), { w: 2.6, seed: sd + 1 });
+      if (!stands) { SB.ink(c, SB.curve([[cx - 76, 84], [cx - 30, 40], [cx, 22]]), { w: 2.6, seed: sd }); SB.ink(c, SB.curve([[cx + 76, 84], [cx + 32, 42], [cx, 22]]), { w: 2.6, seed: sd + 1 }); easel(c, cx, 20, 1, sd + 3).shape(ell(0, 0, 7, 7, 9), P.gold, 2.6, { blooms: 0 }); }
       const n = oval ? 34 : 0, scal = [];
       if (oval) for (let i = 0; i < n * 2; i++) { const a = i / n / 2 * TAU, q = i % 2 ? 1 : .955; scal.push([cx + Math.cos(a) * 184 * q, cy + Math.sin(a) * 192 * q]); }
       const outer = oval ? SB.curve(scal, true, 2) : f(170, 180);
@@ -359,31 +334,18 @@
       c.restore();
       SB.ink(c, inn, { w: 3.6, seed: sd + 62, closed: true });
       if (!oval) [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((q, i) => { const X = cx + q[0] * 155, Y = cy + q[1] * 165; SB.leaf(c, X, Y, Math.atan2(0, -q[0]), 36, sd + 64 + i); SB.leaf(c, X, Y, Math.atan2(-q[1], 0), 36, sd + 69 + i); SB.rose(c, X, Y, 21, sd + 74 + i); });
-      SB.bow(c, cx, 50, .62, sd + 80, k % 2 ? P.aqua : P.pink);
+      if (!stands) SB.bow(c, cx, 50, .62, sd + 80, k % 2 ? P.aqua : P.pink);
     }];
   });
 
-  A.ringing = [560, 470, c => {
-    const e = easel(c, 280, 405, 1, 77);
-    e.shape(ell(0, -6, 232, 42, 20), P.sage, 4, { blooms: 4 });
-    for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; e.shape(ell(Math.cos(a) * 206, -8 + Math.sin(a) * 33, 24, 10, 9), P.paper, 2, { strength: .35, blooms: 0, shift: [0, 0] }); }
-    e.shape(ell(0, -8, 192, 28, 20), P.paper, 2.4, { strength: .4 });
-    T.phone(c, 280, 402, 1.55, 48);
-    [[-1.05, 1], [-.68, .8], [-2.1, 1], [-2.46, .8], [-1.57, .75]].forEach((q, i) => { const a = q[0], b = d => [280 + Math.cos(a) * d * 1.15, 262 + Math.sin(a) * d]; SB.ink(c, SB.curve([b(150), b(150 + 24 * q[1]), b(150 + 50 * q[1])], false, 2), { w: 4, seed: 990 + i, color: P.rose, taper: 20 }); });
+  A.cookbook = [430, 540, c => { // front cover of the recipe book
+    const e = easel(c, 0, 0, 1, 78);
+    e.shape(box(8, 8, 414, 524), P.rose, 6, { to: D(P.rose), dir: [.6, .9], blooms: 6 });
+    e.shape(box(8, 8, 44, 524), D(P.rose), 4, { blooms: 2 }); [70, 100, 440, 470].forEach(y => e.line([[12, y], [30, y + 2], [50, y]], 5, { color: P.gold, taper: 2 }));
+    e.line([...box(76, 34, 320, 472), [76, 34]], 4, { color: P.paper });
+    e.shape(ell(236, 200, 128, 108, 20), P.paper, 5, { strength: .4, blooms: 3 });
+    letters(c, 'recipes', 236, 210, 36, 970, 5.6); flourish(c, 236, 262, 70, 976);
+    SB.leaf(c, 236, 400, .2, 92, 980); SB.leaf(c, 236, 400, 2.9, 92, 981); SB.leaf(c, 236, 400, 1.1, 74, 982); SB.leaf(c, 236, 400, 2.1, 74, 983); SB.rose(c, 236, 396, 56, 984);
+    [[396, 34], [396, 506], [76, 34], [76, 506]].forEach((q, i) => SB.rose(c, q[0], q[1], 22, 990 + i));
   }];
-  A.bow = [160, 130, c => SB.bow(c, 80, 48, .95, 950, P.pink)];
-
-  // Seamless wall tiles, used as CSS backgrounds.
-  SB.tile = function (kind) {
-    const W = kind === 'boards' ? 320 : 240, c = SB.canvas(W, 240), g = c.getContext('2d'), base = { boards: P.paper, roses: P.pink, swirls: P.sage }[kind], r = SB.rng(kind.length);
-    g.fillStyle = SB.shade(P.paper, .25); g.fillRect(0, 0, W, 240);
-    g.fillStyle = SB.shade(base, 0, kind === 'boards' ? .4 : kind === 'roses' ? .45 : .8); g.fillRect(0, 0, W, 240);
-    const col = (x, w, f) => { g.fillStyle = f; g.beginPath(); for (let y = 0; y <= 240; y += 4) g.lineTo(x + Math.sin(y / 240 * TAU * 2) * 1.3, y); for (let y = 240; y >= 0; y -= 4) g.lineTo(x + w + Math.sin(y / 240 * TAU + 1) * 1.3, y); g.fill(); };
-    if (kind === 'boards') for (let i = 0; i < 4; i++) { col(i * 80 + 6, 1.6, SB.shade(P.gold, -.2, .4)); col(i * 80 + 12, 8, SB.shade(P.gold, 0, .1)); }
-    if (kind === 'roses') { for (let i = 0; i < 4; i++) col(i * 60 + 6, 26, SB.shade(P.paper, .4, .6)); [[79, 70], [199, 184]].forEach((q, i) => { const t = SB.canvas(180, 180), h = t.getContext('2d'); h.scale(2, 2); SB.leaf(h, 50, 51, .7, 26, 5 + i); SB.leaf(h, 40, 51, 2.5, 24, 15 + i); SB.rose(h, 45, 45, 15, 25 + i); g.globalAlpha = .5; g.drawImage(t, q[0] - 45, q[1] - 45, 90, 90); g.globalAlpha = 1; }); }
-    if (kind === 'swirls') [[60, 60, 0], [180, 62, 2], [118, 122, 4], [62, 184, 3], [182, 182, 5], [118, 24, 1.4], [120, 214, .7]].forEach((q, i) => { const half = d => { const p = []; let x = q[0], y = q[1]; for (let k = 0; k < 60; k++) { const a = q[2] + (k / 60) * (k / 60) * 9; p.push([x, y]); x += d * Math.cos(a) * 1.15; y += d * Math.sin(a) * 1.15; } return p; }; // an S-scroll that curls up at both ends
-      SB.ink(g, SB.resample(half(-1).reverse().concat(half(1).slice(1)), 2), { w: 3.4, seed: 50 + i, color: P.paper, alpha: .5 }); });
-    for (let i = 0; i < 2200; i++) { g.fillStyle = SB.shade(P.ink, 0, r() * .07); g.fillRect(r() * W, r() * 240, 1 + r(), 1 + r()); }
-    return 'url(' + c.toDataURL() + ')';
-  };
 })(window.SB);

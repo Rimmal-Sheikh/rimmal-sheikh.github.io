@@ -1,6 +1,7 @@
 // All the words on the site. Edit them here.
 // Each project's "picture" is one of: teacup, cake, perfume, vase, letter, buttons, dog, washer, field, boot, planner.
 // To show real work inside a project, set image to a file path such as 'work/project-one.jpg', and imageAlt to a short description of it.
+// The wall holds five projects: the first four hang, and the fifth stands on the shelf.
 // link is where the button on the project page goes, and linkText is what it says.
 SB.CONTENT = {
   name: 'Rimmal Sheikh',
@@ -16,5 +17,5 @@ SB.CONTENT = {
     ingredients: ['Websites in JavaScript and TypeScript', 'Hands-on prototyping and testing', 'Circuits with Arduino and KiCad', 'A generous helping of roses and bows'],
     method: ['I\u2019m Rimmal, an engineering student at Duke. I like to start with an everyday problem, like a full laundry room, a pond that could hurt your dog, or a boot slipping through rebar, and build something that helps.', 'Some of what I make lives on a screen, and some of it straps onto your foot. Either way, I want it to be clear, useful and a little bit lovely.']
   },
-  contact: { email: 'rimmal.sheikh@duke.edu', links: [{ label: 'GitHub', url: 'https://github.com/Rimmal-Sheikh' }, { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rimmal-sheikh-22610a266/' }] }
+  contact: { note: 'Say hi, or ask me about anything on the wall.', email: 'rimmal.sheikh@duke.edu', links: [{ label: 'GitHub', url: 'https://github.com/Rimmal-Sheikh' }, { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rimmal-sheikh-22610a266/' }] }
 };

@@ -9,9 +9,9 @@
   }
 
   // Where everything is on a frame. Depends on nothing but the frame number.
-  SB.pose = function (n) {
+  SB.pose = function (n, close) { // close: beside the phone, which then rings more often
     const f = ((n % FRAMES) + FRAMES) % FRAMES, wave = (cycles, lag) => Math.sin(TAU * (cycles * f / FRAMES) - (lag || 0));
-    const ringing = (f >= 28 && f < 35) || (f >= 38 && f < 45);
+    const ringing = close ? f % 24 < 7 || (f % 24 > 9 && f % 24 < 17) : (f >= 28 && f < 35) || (f >= 38 && f < 45);
     const heart = (t0, x0, y0, x1, y1, size) => { const t = (f - t0) / 15; return t < 0 || t > 1 ? null : { x: x0 + (x1 - x0) * t + Math.sin(t * 9) * 7, y: y0 + (y1 - y0) * t, a: Math.min(1, t * 6, (1 - t) * 2.6), s: size * key(t, [[0, .4], [.2, 1.15], [.32, 1]]), r: Math.sin(t * 7) * .16 }; };
     const puff = lag => { const t = ((f + lag) % 36) / 36; return { x: 209 + t * 16 + Math.sin(t * 8) * 4, y: 520 - t * 62, a: Math.sin(Math.PI * t) * .8, s: .7 + t * .6, r: 0 }; };
     return {
@@ -31,25 +31,26 @@
   };
 
   const S = SB.RES;
-  const sheet = (w, h, draw) => { const cv = SB.canvas(Math.ceil(w * S), Math.ceil(h * S)), g = cv.getContext('2d'); g.scale(S, S); draw(g); return cv; };
+  const sheet = (w, h, draw, res) => { const q = res || S, cv = SB.canvas(Math.ceil(w * q), Math.ceil(h * q)), g = cv.getContext('2d'); g.scale(q, q); draw(g); return cv; };
   // Moving parts get three versions whose ink wobbles differently.
-  const part = p => ({ box: p.box, pivot: p.pivot, art: [0, 1, 2].map(b => { SB.BOIL = b; try { return sheet(p.box[2], p.box[3], g => { g.translate(-p.box[0], -p.box[1]); p.draw(g); }); } finally { SB.BOIL = 0; } }) });
+  const part = (p, res) => ({ box: p.box, pivot: p.pivot, art: [0, 1, 2].map(b => { SB.BOIL = b; try { return sheet(p.box[2], p.box[3], g => { g.translate(-p.box[0], -p.box[1]); p.draw(g); }, res); } finally { SB.BOIL = 0; } }) });
 
   // Everything that looks the same on every screen, painted once.
   function prepare() {
     const C = SB.character, K = SB.scene, parts = {};
     Object.keys(C).forEach(k => { parts[k] = part(C[k]); });
-    ['curtain', 'phone', 'marks', 'heart', 'steam'].forEach(k => { parts[k] = part(K[k]); });
+    ['curtain', 'phone', 'marks', 'heart', 'steam'].forEach(k => { parts[k] = part(K[k], k === 'phone' || k === 'marks' ? 3 : S); });
     return { front: sheet(1440, 1080, g => K.front.forEach(f => f(g))), parts };
   }
   // The room and the wreath, painted to fit the screen.
   function fit(art, view) {
-    art.view = view; art.back = sheet(view.W, view.H, g => SB.scene.back(g, view));
-    art.grain = sheet(view.W, view.H, g => SB.grain(g, view.W, view.H)); art.parts.wreath = part(SB.scene.wreath(view.nail));
+    art.view = view; art.close = []; art.back = sheet(view.W, view.H, g => SB.scene.back(g, view));
+    art.grain = sheet(view.W, view.H, g => SB.grain(g, view.W, view.H)); art.parts.wreath = part(SB.scene.wreath(view.nail), 2.4);
   }
 
-  function paint(g, art, n) {
-    const p = SB.pose(n), A = art.parts, v = art.view;
+  // cam: which corner of the room is at the top left (x, y), and how many screen pixels a unit takes (k)
+  function paint(g, art, n, cam, dpr) {
+    const z = cam.k * dpr, p = SB.pose(n, cam.close), A = art.parts, v = art.view;
     // move: x, y, r (turn), k (lean), sy (stretch), s (size), a (opacity); applied around the part's pivot
     const put = (q, m, group) => {
       m = m || {}; g.save();
@@ -59,31 +60,48 @@
       if (m.a != null) g.globalAlpha = m.a;
       g.drawImage(q.art[p.boil], q.box[0], q.box[1], q.box[2], q.box[3]); g.restore();
     };
-    const from = (x, y) => g.setTransform(S, 0, 0, S, x * S, y * S);
-    from(0, 0); g.globalAlpha = 1; g.drawImage(art.back, 0, 0, v.W, v.H); put(A.wreath, { r: p.wreath });
+    const from = (x, y) => g.setTransform(z, 0, 0, z, (x - cam.x) * z, (y - cam.y) * z);
+    const sharp = kind => art.close.forEach(q => { if (q.kind === kind && z > S) g.drawImage(q.art, q.x, q.y, q.w, q.h); });
+    from(0, 0); g.globalAlpha = 1; g.drawImage(art.back, 0, 0, v.W, v.H); sharp('back'); put(A.wreath, { r: p.wreath });
     from(0, v.dy); if (v.window) put(A.curtain, { k: p.curtain }); p.steam.forEach(m => put(A.steam, m));
     from(v.dx, v.dy);
     put(A.back, { at: [850, 350], k: (p.hairLeft + p.hairRight) * .35 }, true); put(A.body, { sy: p.breath }); put(A.face, null, true);
     put(A[p.eyes], null, true); put(A[p.lids], null, true); put(A.mouth, null, true);
     put(A.left, { at: [745, 370], k: p.hairLeft }, true); put(A.right, { at: [960, 380], k: p.hairRight }, true); put(A.bangs, { at: [856, 345], k: p.bangs }, true);
     put(A.cap, { at: [856, 350], r: p.cap }, true); put(A.band, null, true);
-    g.drawImage(art.front, 0, 0, 1440, 1080);
+    g.drawImage(art.front, 0, 0, 1440, 1080); from(0, 0); sharp('front'); from(v.dx, v.dy);
     put(A.phone, { r: p.phone, y: p.phoneHop }); if (p.marks) put(A.marks);
     put(A.arms, { sy: p.breath }); put(A.cake, { r: p.cake }); put(A.thumbs);
     p.hearts.forEach(m => put(A.heart, m));
-    from(0, 0); g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(art.grain, 0, 0, v.W, v.H); g.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.globalCompositeOperation = 'multiply'; g.drawImage(art.grain, 0, 0, g.canvas.width, g.canvas.height); g.restore();
   }
 
   // Runs the loop in a canvas that fills its box, with a button that pauses and plays it.
-  SB.play = function (cv, button) {
+  // onfit(view) runs whenever the room has been laid out again; look(cam) then moves the camera.
+  SB.play = function (cv, button, onfit) {
     const g = cv.getContext('2d'), art = prepare(), calm = matchMedia('(prefers-reduced-motion: reduce)');
-    let on = !calm.matches, visible = true, played = 0, since = 0, last = -1, raf = 0;
-    const show = n => { if (n !== last) { last = n; paint(g, art, n); } };
+    let on = !calm.matches, visible = true, played = 0, since = 0, last = -1, raf = 0, cam = null, dpr = 1, jobs = 0;
+    const draw = () => { if (cam) paint(g, art, Math.max(0, last), cam, dpr); };
+    const show = n => { if (n !== last) { last = n; draw(); } };
+    const look = c => { cam = c; draw(); };
     const size = () => { // repaint the room when the screen changes shape
       const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      const v = SB.layout(w, h); if (art.view && Math.abs(v.W / v.H - art.view.W / art.view.H) < .012 && Math.abs(v.W - art.view.W) < 12) return;
-      fit(art, v); cv.width = Math.ceil(v.W * S); cv.height = Math.ceil(v.H * S); cv.parentElement.style.setProperty('--garland', 92 * h / v.H + 'px');
-      const n = Math.max(0, last); last = -1; show(n);
+      dpr = Math.min(2, Math.max(1, devicePixelRatio || 1), Math.sqrt(6e6 / (w * h)));
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      const v = SB.layout(w, h), o = art.view; if (!o || Math.abs(v.W / v.H - o.W / o.H) >= .004 || Math.abs(v.W - o.W) >= 4) { fit(art, v); jobs++; }
+      const k = Math.max(w / art.view.W, h / art.view.H); cam = { k, x: (art.view.W - w / k) / 2, y: art.view.H - h / k };
+      if (onfit) onfit(art.view, w, h); draw();
+    };
+    // Close-ups: the same painting again, sharper, for the places the camera stops. Painted in spare moments.
+    const sharpen = spots => {
+      const job = ++jobs, v = art.view, todo = []; art.close = [];
+      spots.forEach(q => q.kinds.forEach(kind => todo.push([q, kind])));
+      const next = () => {
+        if (job !== jobs || !todo.length) return; const [q, kind] = todo.shift(), res = Math.min(3.2, q.k * dpr);
+        if (res > S * 1.1) { art.close.push({ kind, x: q.x, y: q.y, w: q.w, h: q.h, art: sheet(q.w, q.h, c => { c.translate(-q.x, -q.y); if (kind === 'back') SB.scene.back(c, v); else { c.translate(v.dx, v.dy); SB.scene.front.forEach(f => f(c)); } }, res) }); draw(); }
+        setTimeout(next, 120);
+      };
+      setTimeout(next, 500);
     };
     const now = () => played + (raf ? performance.now() - since : 0);
     const tick = () => { show(Math.floor(now() / 1000 * FPS) % FRAMES); raf = requestAnimationFrame(tick); };
@@ -99,6 +117,6 @@
     new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; sync(); }).observe(cv);
     size(); let wait; new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(size, art.view ? 180 : 0); }).observe(cv);
     show(0); sync();
-    return { show: n => { on = false; sync(); show(((n % FRAMES) + FRAMES) % FRAMES); }, state: () => ({ on, visible, running: !!raf, frame: last }) };
+    return { look, sharpen, show: n => { on = false; sync(); show(((n % FRAMES) + FRAMES) % FRAMES); }, state: () => ({ on, visible, running: !!raf, frame: last }) };
   };
 })(window.SB);

@@ -132,20 +132,40 @@
     easel(c, v.x, v.y, 1, 352).shape(ell(0, 0, 8, 8, 9), P.gold, 3, { blooms: 0 });
   } });
 
-  // Where everything goes for a screen of this shape. Two groups keep their own drawing positions:
-  // the window and stove move by [0, dy]; the baker, table and shelf move by [dx, dy].
+  // A scalloped shelf for the recipe book, w wide, with a teacup at the end.
+  function ledge(c, q) {
+    const e = easel(c, q.x, q.y, q.g, 97), h = 220;
+    [-h * .72, h * .72].forEach(d => e.shape([[d - 7, 12], [d - 7, 52], [d + 2, 46], [d + 12, 26], [d + 20, 12]], P.gold, 2.8, { blooms: 0 }));
+    e.shape([...cn(-h, -3), ...cn(h, -7), ...cn(h + 2, 11), ...cn(-h + 2, 15)], P.gold, 3.8, { blooms: 4 }); e.line([[-h + 20, 6], [0, 3], [h - 20, 2]], 1.2, { alpha: .6 });
+    for (let i = 0; i < 14; i++) { const x = -h + 4 + i * 31, q = 9 - i * .3; e.shape([...cn(x, 6 + q), [x + 3, 20 + q], [x + 15, 28 + q], [x + 28, 20 + q], ...cn(x + 31, 6 + q)], P.paper, 2, { strength: .4, blooms: 0 }); e.fill(ell(x + 15, 15 + q, 3.4, 3.4, 7), P.rose, { blooms: 0, shift: [0, 0] }); }
+    T.teacup(c, q.x + 158 * q.g, q.y - 5 * q.g, .66 * q.g, 99);
+  }
+
+  // Where everything goes for a screen of this shape. The window and stove move by [0, dy], the baker,
+  // table and phone by [dx, dy], and the cupcake shelf by [sx, sy]. wall holds the gallery: four hanging
+  // frames, one standing on the shelf (all as nail or base x, y and width f), the recipe book and the area to look at.
   SB.layout = function (cw, ch) {
-    const a = Math.min(2.3, Math.max(.42, cw / ch)), v = { nail: {} };
-    if (a >= .9) { // wide: wreath beside the baker
-      const low = 1012 / (1 - Math.min(.2, 56 / ch)); // tall enough that the menu clears the baker's cap
-      v.W = Math.round(Math.max(1200, Math.max(1080, low) * a)); v.H = Math.round(v.W / a);
-      v.shelf = v.W >= 1300; v.window = v.W >= 1590; v.dx = v.W - (v.shelf ? 1440 : 1240); v.dy = v.H - 1080;
-      const left = v.window ? 440 : 30, right = 668 + v.dx;
-      v.nail = { x: (left + right) / 2, y: 112, s: Math.min(.75, (right - left) / 800) };
-    } else { // tall: wreath above the baker, below the menu
-      v.H = Math.round(Math.max(1560, 900 / a)); v.W = Math.round(v.H * a); v.dx = Math.round(v.W / 2 - 690); v.dy = v.H - 1080;
-      const y = 104 + 62 * v.W / cw, room = v.dy + 150 - y - 40, s = Math.min(1.08, (v.W - 30) / 800, room / 594);
-      v.nail = { x: v.W / 2, y: y + (room - 594 * s) * .4, s };
+    const a = Math.min(2.3, Math.max(.42, cw / ch)), v = {}, size = (H, W) => { v.H = Math.round(H); v.W = Math.round(W || H * a); v.dy = v.H - 1080; };
+    // wreath in the middle, two frames each side, the shelf underneath
+    const salon = (x, y, g) => {
+      const f = 215 * g, board = y + 572 * g;
+      v.nail = { x, y: y + 12, s: .58 * g };
+      v.wall = { f, hang: [[-360, 0], [360, 16], [-352, 284], [354, 300]].map(q => [x + q[0] * g, y + q[1] * g]), shelf: { x, y: board, g }, stand: [x - 112 * g, board - 3 * g, 200 * g], book: [x + 2 * g, board - 5 * g, 128 * g], rect: [x - 475 * g, y - 12, x + 475 * g, y + 660 * g] };
+    };
+    if (a >= 1.15) { // wide: the gallery wall is beside the baker
+      size(1205); v.dx = v.sx = v.W - 1440; v.sy = v.dy; v.shelf = true;
+      const right = v.W - 776; v.window = right - 440 >= 860;
+      const g = v.window ? Math.min(1, (right - 440) / 950) : Math.min(1, Math.max((right - 215) / 950, Math.min(.78, (right - 25) / 950)));
+      salon(v.window ? (right + 440) / 2 : right - 475 * g, 100, g);
+    } else if (a >= .62) { // squarish: above the baker
+      let g = 1; for (let i = 0; i < 8; i++) { size((1050 + 690 * g) / (1 - 62 / ch)); g = Math.min(1.1, (v.W - 40) / 950); }
+      v.dx = Math.round(v.W / 2 - 690); v.sx = v.W - 1440; v.sy = v.dy; v.shelf = v.W >= 1420; v.window = v.W >= 1850;
+      salon(v.W / 2, 104 + 62 * v.H / ch, g);
+    } else { // tall: wreath, then two columns of frames, then the shelf, beside the baker's cap
+      size(2180 / (1 - 62 / ch)); v.dx = v.W - 1150; v.shelf = true; v.sx = v.W - 1530; v.sy = v.dy - 440;
+      const y = 104 + 62 * v.H / ch, t = y + 478, f = 240, board = t + 890;
+      v.nail = { x: v.W / 2, y, s: .72 };
+      v.wall = { f, hang: [[150, t], [412, t + 12], [150, t + 336], [412, t + 348]], shelf: { x: 268, y: board, g: 1.1 }, stand: [150, board - 3, 215], book: [268, board - 5, 140], rect: [14, t - 14, 548, board + 96] };
     }
     return v;
   };
@@ -154,8 +174,8 @@
   SB.scene = {
     back(c, v) {
       SB.paper(c, v.W, v.H); c.save(); c.translate(0, v.dy); room(c, v.W, v.dy);
-      if (v.window) { win(c); vase(c); } stove(c);
-      if (v.shelf) { c.translate(v.dx, 0); shelf(c); } c.restore();
+      if (v.window) { win(c); vase(c); } stove(c); c.restore(); ledge(c, v.wall.shelf);
+      if (v.shelf) { c.save(); c.translate(v.sx, v.sy); shelf(c); c.restore(); }
     },
     wreath,
     front: [table, c => T.bowl(c, 572, 862, 1.02, 121), c => T.pin(c, 500, 893, .95, 131)],
