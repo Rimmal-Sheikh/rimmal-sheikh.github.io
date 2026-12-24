@@ -65,3 +65,13 @@ for (const [w, h] of [[1024, 768], [768, 1024], [390, 844], [320, 568]]) at(`the
   await near(p, 0); assert.deepEqual(await p.run(() => { const e = document.querySelector('#window'), r = e.getBoundingClientRect(); return [r.left <= 0, r.right >= innerWidth + 100, Math.abs(r.width / r.height - e.width / e.height) < .01]; }), [true, true, true]);
   await near(p, -1.2); assert.ok(await p.run(() => document.querySelector('#window').getBoundingClientRect().right >= document.querySelector('#scene').getBoundingClientRect().left + 100));
 });
+// Closing goes back one step in the browser's history, which can take a moment. A press during that moment must still open the right thing.
+const quick = (p, list, close, delay) => p.run(async (list, close, delay) => {
+  const w = ms => new Promise(r => setTimeout(r, ms)), real = history.back.bind(history); if (delay) history.back = () => setTimeout(real, delay);
+  const b = document.querySelectorAll(list); b[0].click(); await w(300); document.querySelector(close).click(); b[1].click(); await w(delay + 700);
+  const d = document.querySelector('dialog[open]'), first = [d && d.querySelector('h2').textContent, location.hash]; document.querySelector(close).click(); await w(delay + 500); return [...first, !document.querySelector('dialog[open]'), location.hash];
+}, list, close, delay);
+for (const delay of [0, 500]) {
+  at(`a quick press after closing a postcard opens the right one (browser ${delay} ms slow)`, 1440, 800, { at: '#postcards', calm: true, settle: 2000 }, async p => { const c = await p.run(() => SB.CONTENT.postcards[1]); assert.deepEqual(await quick(p, '#cards button', '#postcard-close', delay), [c.title, '#postcard-' + c.id, true, '#postcards']); });
+  at(`a quick press after closing a project opens the right one (browser ${delay} ms slow)`, 1440, 800, { at: '#work', calm: true, settle: 2000 }, async p => { const want = await p.run(() => { const n = document.querySelectorAll('#gallery li button')[1].textContent; return SB.CONTENT.projects.find(q => n.includes(q.title)); }); assert.deepEqual(await quick(p, '#gallery li button', '#close', delay), [want.title, '#project-' + want.id, true, '#work']); });
+}

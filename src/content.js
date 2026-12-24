@@ -155,14 +155,14 @@ SB.CONTENT = {
       place: 'Blacksburg, Virginia', when: 'Summer 2024', with: 'TechGirls, U.S. Department of State',
       text: 'In an international team of three, I co-designed a prototype that detects floods and helps soften them, using Arduino, sensors and structural modeling.\n\nI also presented flood-engineering research for mountain villages on a NASA Goddard Women-in-STEM panel.' },
     { id: 'air', picture: 'air', title: 'Reading the air', alt: 'A sensor box on a rooftop, with domes and minarets in the haze.',
-      place: 'Lahore, Pakistan', when: '', with: '',
+      place: 'Lahore, Pakistan', when: '2025', with: '',
       text: 'As a personal project, I built a sensor box on my own to measure the air in Lahore and look for patterns in its quality. It tracks PM2.5 and other particulate matter, the fine dust and smoke that people breathe in.' },
     { id: 'trees', picture: 'trees', title: 'Mapping the trees', alt: 'Lone trees on a dry grassland, each one ringed as if on a map.',
       place: 'Durham, North Carolina', when: 'September 2026 to now', with: 'Duke University, as a research intern',
       text: 'I support a Duke research project that uses AI to map the trees growing outside forests, to help plan conservation across African drylands.' },
     { id: 'medals', picture: 'medals', title: 'Gold and silver', alt: 'A gold medal and a silver medal hanging in front of green mountains.',
       place: 'Ji\u2019ning, China', when: '2024 to 2025', with: 'International Earth Science Olympiad',
-      text: 'I was one of the four students on Team Pakistan, chosen from a national top 50.\n\nI came home with a gold for the Earth Systems Project and a silver for the Field Investigation.' }
+      text: 'This one was all about learning how the Earth works.\n\nI got to investigate it out in the field, and to work on an Earth systems project, which is about how land, water, air and living things all affect one another.' }
   ],
   // The résumé letter. While file is empty, nothing on the site mentions a résumé.
   resume: { file: '', note: 'The tidy version, folded up and ready to take with you.' },

@@ -37,7 +37,7 @@
   // The contents page, numbered like a book
   const row = (list, name, note, page, url) => { const li = el('li'), a = el('a', '', name); if (url) a.href = url; else a.dataset.resume = ''; li.append(a); if (note) li.append(el('small', '', note)); li.append(el('i'), el('span', '', page)); $(list).append(li); return a; };
   let leafs = 0, back = null; // back: the contents line or postcard something was opened from, and how far down the page that was
-  C.projects.forEach((p, i) => row('#index-work', p.title, p.subtitle, ++leafs, '#project-' + p.id).addEventListener('click', e => { e.preventDefault(); back = { link: e.currentTarget, y: scrollY }; history.pushState({ fromWall: true }, '', address(i)); open(i); }));
+  C.projects.forEach((p, i) => row('#index-work', p.title, p.subtitle, ++leafs, '#project-' + p.id).addEventListener('click', e => { e.preventDefault(); enter(address(i), () => open(i), e.currentTarget); }));
   row('#index-world', 'Postcards', 'rivers, air, trees and medals', ++leafs, '#postcards');
   row('#index-about', 'A small recipe', 'who I am', ++leafs, '#about'); if (file) row('#index-about', 'Résumé', 'one letter, folded', ++leafs);
   leafs++; row('#index-contact', 'Email', '', leafs, mail.href); C.contact.links.forEach(l => row('#index-contact', l.label, '', leafs, l.url));
@@ -91,8 +91,18 @@
     const li = el('li'), b = el('button', 'picture'), cv = el('canvas'), t = el('span', 'label'); b.type = 'button'; frames[i] = b;
     cv.dataset.art = 'pic-' + p.picture; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label';
     t.append(el('strong', '', p.title), el('small', '', p.subtitle)); b.append(cv, t); li.dataset.place = p.place; if (p.place === 'shelf') { b.classList.add('stands'); cv.dataset.stands = 1; } li.append(b); $('#gallery').append(li);
-    b.addEventListener('click', () => { history.pushState({ fromWall: true }, '', address(i)); open(i); });
+    b.addEventListener('click', () => enter(address(i), () => open(i)));
   });
+
+  // Opening something gives it an address; closing it goes back a step, which can take the browser a moment.
+  // A press during that moment waits its turn. One made before the step back has begun takes the closing one's place.
+  let leaving = false, waiting = null;
+  const enter = (to, show, link) => {
+    const go = () => { back = link ? { link, y: scrollY } : null; if (asked() === null && askedCard() === null) history.pushState({ fromWall: true }, '', to); else history.replaceState(history.state, '', to); show(); };
+    if (leaving) waiting = go; else go();
+  };
+  const leave = () => { leaving = true; history.back(); };
+  addEventListener('popstate', () => { leaving = false; follow(); const go = waiting; waiting = null; if (go) go(); });
 
   // Every project has its own address, #project-<id>. Back closes it, and a shared link opens it.
   const siteTitle = document.title, address = i => '#project-' + C.projects[i].id;
@@ -104,20 +114,20 @@
   $('#close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => {
+    if (dlg.open || post.open) return; // something else has opened since
     document.body.classList.remove('reading'); document.title = siteTitle; if (asked() === null) return; // closed by Back
-    if (history.state && history.state.fromWall) history.back();
+    if (history.state && history.state.fromWall) leave();
     else { history.replaceState(null, '', '#work'); if (frames[at]) frames[at].focus({ preventScroll: true }); } // came by a shared link
   });
   // The recipe book opens at the recipe, or at the contents when the address asks for them.
   let kitchen; const turnBook = () => { if (kitchen) kitchen.turn(location.hash === '#contents'); };
-  addEventListener('popstate', follow);
   document.querySelectorAll('a[href="#contents"], .index a[href="#about"]').forEach(a => a.addEventListener('click', () => setTimeout(() => { turnBook(); $(a.hash === '#contents' ? '#index-title' : '#first h2').focus({ preventScroll: true }); })));
 
   // Postcards. Each has its own address, #postcard-<id>, and works like a project: Back closes it.
   const post = $('#postcard'), posts = C.postcards; let up = 0;
   posts.forEach((c, i) => {
     const li = el('li'), b = el('button'), cv = el('canvas'), t = el('span', 'label', c.title); b.type = 'button'; [cv.width, cv.height] = SB.ART['card-' + c.picture]; cv.setAttribute('aria-hidden', 'true'); t.dataset.paper = 'label'; b.append(cv, t); li.append(b); $('#cards ul').append(li);
-    b.addEventListener('click', () => { back = { link: b, y: scrollY }; history.pushState({ fromWall: true }, '', cardAddress(i)); openCard(i); });
+    b.addEventListener('click', () => enter(cardAddress(i), () => openCard(i), b));
   });
   const cardAddress = i => '#postcard-' + posts[i].id, askedCard = () => { const m = location.hash.match(/^#postcard-(.*)$/); return m ? posts.findIndex(c => c.id === m[1]) : null; };
   const flip = toBack => { $('#postcard-back').hidden = !toBack; $('#postcard-front').hidden = toBack; $('.message').scrollTop = 0; if ($('.message').scrollHeight > $('.message').clientHeight) $('.message').tabIndex = 0; else $('.message').removeAttribute('tabindex'); };
@@ -133,8 +143,9 @@
   $('#postcard-next').addEventListener('click', () => { openCard((up + 1) % posts.length); history.replaceState(history.state, '', cardAddress(up)); });
   $('#postcard-close').addEventListener('click', () => post.close()); post.addEventListener('click', e => { if (e.target === post) post.close(); });
   post.addEventListener('close', () => {
+    if (dlg.open || post.open) return;
     document.body.classList.remove('reading'); document.title = siteTitle; if (askedCard() === null) return;
-    if (history.state && history.state.fromWall) history.back(); else { history.replaceState(null, '', '#postcards'); $('#cards li:nth-child(' + (up + 1) + ') button').focus({ preventScroll: true }); }
+    if (history.state && history.state.fromWall) leave(); else { history.replaceState(null, '', '#postcards'); $('#cards li:nth-child(' + (up + 1) + ') button').focus({ preventScroll: true }); }
   });
   // Their pictures are painted one at a time once the kitchen is up, so they never hold it back. Then the pile is made from them.
   const pictures = [...document.querySelectorAll('#cards li canvas')], brush = i => {
